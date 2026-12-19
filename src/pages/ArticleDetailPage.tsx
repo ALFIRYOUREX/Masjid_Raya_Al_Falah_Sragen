@@ -1,0 +1,120 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArticleItem } from '../types';
+import { SmartImage } from '../components/SmartImage';
+
+interface ArticleDetailPageProps {
+  article: ArticleItem;
+  relatedArticles: ArticleItem[];
+  onNavigate: (path: string) => void;
+}
+
+export function ArticleDetailPage({
+  article,
+  relatedArticles,
+  onNavigate,
+}: ArticleDetailPageProps) {
+  return (
+    <article className="bg-[#FBF9F5]">
+      <div className="bg-[#0D2F24] text-[#FBF9F5] border-b border-[#1C4737]">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+          <button
+            type="button"
+            onClick={() => onNavigate('/berita')}
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#D5B166] hover:text-[#FBF9F5] transition-colors mb-6 cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Kembali ke Daftar Berita
+          </button>
+          <p className="text-xs text-[#FBF9F5]/80">
+            <span className="text-[#D5B166] font-semibold">{article.category}</span>
+            <span className="mx-2">·</span>
+            <span>{article.date}</span>
+            <span className="mx-2">·</span>
+            <span>{article.readTime}</span>
+          </p>
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold leading-[1.12] mt-3 text-[#FBF9F5]">
+            {article.title}
+          </h1>
+          <p className="text-sm text-[#FBF9F5]/75 mt-4">Oleh {article.author}</p>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+        <div className="aspect-[16/9] rounded-lg overflow-hidden border border-[#E4DED2] bg-[#EAE4D8]">
+          <SmartImage
+            src={article.image}
+            alt={article.title}
+            className="w-full h-full object-cover"
+          />
+        </div>
+
+        <p className="mt-8 font-serif italic text-xl sm:text-2xl text-[#0D2F24] leading-relaxed border-b border-[#E4DED2] pb-8">
+          {article.summary}
+        </p>
+
+        <div className="mt-8 space-y-5 text-[16px] sm:text-[17px] text-[#2D3530] leading-[1.8] max-w-prose">
+          {article.content.map((para, idx) => (
+            <p
+              key={idx}
+              className={
+                idx === 0
+                  ? 'first-letter:float-left first-letter:font-serif first-letter:text-5xl first-letter:font-semibold first-letter:leading-none first-letter:pr-3 first-letter:pt-1 first-letter:text-[#0D2F24]'
+                  : ''
+              }
+            >
+              {para}
+            </p>
+          ))}
+        </div>
+
+        {/* Berita Lainnya */}
+        {relatedArticles.length > 0 && (
+          <section className="mt-16 pt-12 border-t border-[#E4DED2]">
+            <div className="flex items-end justify-between gap-4 mb-8">
+              <h2 className="font-serif text-3xl font-semibold text-[#0D2F24]">
+                Berita &amp; Artikel Lainnya
+              </h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('/berita')}
+                className="text-sm font-semibold text-[#14533C] hover:text-[#0D2F24] inline-flex items-center gap-1 cursor-pointer"
+              >
+                Semua Berita
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              {relatedArticles.slice(0, 3).map((item) => (
+                <a
+                  key={item.id}
+                  href={`/berita/${item.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/berita/${item.slug}`);
+                  }}
+                  className="group bg-[#FFFFFF] border border-[#E4DED2] rounded-lg overflow-hidden hover:border-[#B58938] transition-colors flex flex-col"
+                >
+                  <div className="aspect-[16/10] overflow-hidden bg-[#EAE4D8]">
+                    <SmartImage
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    />
+                  </div>
+                  <div className="p-5 flex-1 flex flex-col">
+                    <p className="text-xs text-[#5A635E]">
+                      {item.category} · {item.date}
+                    </p>
+                    <h3 className="font-serif text-lg font-semibold text-[#0D2F24] mt-1.5 leading-snug group-hover:text-[#14533C]">
+                      {item.title}
+                    </h3>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </article>
+  );
+}

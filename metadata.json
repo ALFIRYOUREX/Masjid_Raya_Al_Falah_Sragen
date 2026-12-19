@@ -1,0 +1,6 @@
+{
+  "name": "Masjid Raya Al Falah Sragen",
+  "description": "Portal resmi informasi, jadwal salat, program sosial, fasilitas, berita, agenda, galeri, kontak, dan panel admin Masjid Raya Al Falah Sragen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

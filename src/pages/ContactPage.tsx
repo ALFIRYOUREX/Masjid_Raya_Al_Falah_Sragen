@@ -1,0 +1,396 @@
+import { FormEvent, useState } from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+} from 'lucide-react';
+import { ContactFormErrors, ContactMessage, MosqueProfile } from '../types';
+import { PageHeader } from '../components/PageHeader';
+import { HAS_REMOTE_API, submitContactMessage } from '../services/api';
+
+interface ContactPageProps {
+  profile: MosqueProfile;
+  onSaveLocalMessage: (
+    msg: Pick<ContactMessage, 'name' | 'email' | 'contact' | 'subject' | 'body'>
+  ) => void;
+}
+
+export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<ContactFormErrors>({});
+  const [generalError, setGeneralError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const clearFieldError = (key: keyof ContactFormErrors) => {
+    setSubmitted(false);
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => ({ ...prev, [key]: undefined }));
+    }
+    if (generalError) setGeneralError('');
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setGeneralError('');
+    setSubmitted(false);
+
+    const result = await submitContactMessage({
+      name: name.trim(),
+      email: email.trim(),
+      subject: subject.trim(),
+      body: body.trim(),
+    });
+
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setFieldErrors(result.fieldErrors || {});
+      setGeneralError(result.message);
+      return;
+    }
+
+    onSaveLocalMessage({
+      name: name.trim(),
+      email: email.trim(),
+      contact: email.trim(),
+      subject: subject.trim(),
+      body: body.trim(),
+    });
+    setFieldErrors({});
+    setName('');
+    setEmail('');
+    setSubject('');
+    setBody('');
+    setSubmitted(true);
+  };
+
+  return (
+    <div>
+      <PageHeader
+        kicker="Hubungi Sekretariat"
+        title="Kontak & Lokasi Masjid"
+        subtitle="Alamat lengkap di pusat Kota Sragen, jam pelayanan, peta lokasi interaktif, saluran resmi takmir, serta formulir pesan bervalidasi."
+      />
+
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 py-14 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+          {/* Contact Information & Socials */}
+          <div className="lg:col-span-5 space-y-8">
+            <div className="space-y-6">
+              <div>
+                <p className="text-xs font-semibold tracking-[0.18em] uppercase text-[#B58938] mb-2">
+                  Informasi Resmi
+                </p>
+                <h2 className="font-serif text-3xl font-semibold text-[#0D2F24]">
+                  Terhubung dengan Takmir
+                </h2>
+              </div>
+
+              <div className="divide-y divide-[#E4DED2] border-t border-b border-[#E4DED2]">
+                <div className="py-4 flex items-start gap-3.5">
+                  <MapPin className="w-5 h-5 text-[#14533C] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-[#5A635E] uppercase tracking-wider">
+                      Alamat Lengkap
+                    </p>
+                    <p className="text-sm text-[#1E2421] mt-1 leading-relaxed">
+                      {profile.address}, {profile.city} {profile.postalCode}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="py-4 flex items-start gap-3.5">
+                  <Phone className="w-5 h-5 text-[#14533C] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-[#5A635E] uppercase tracking-wider">
+                      WhatsApp Resmi
+                    </p>
+                    <a
+                      href={`https://wa.me/${profile.whatsapp}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm font-medium text-[#14533C] hover:underline mt-1 inline-block tabular-nums"
+                    >
+                      {profile.whatsappDisplay}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="py-4 flex items-start gap-3.5">
+                  <Mail className="w-5 h-5 text-[#14533C] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-[#5A635E] uppercase tracking-wider">
+                      Email Resmi
+                    </p>
+                    <a
+                      href={`mailto:${profile.email}`}
+                      className="text-sm font-medium text-[#14533C] hover:underline mt-1 inline-block"
+                    >
+                      {profile.email}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="py-4 flex items-start gap-3.5">
+                  <Clock className="w-5 h-5 text-[#14533C] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-[#5A635E] uppercase tracking-wider">
+                      Jam Pelayanan
+                    </p>
+                    <p className="text-sm text-[#1E2421] mt-1">
+                      {profile.serviceHours}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold tracking-[0.15em] uppercase text-[#5A635E] mb-3">
+                  Media Sosial Resmi
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
+                  {profile.socials.map((soc) => (
+                    <a
+                      key={soc.label}
+                      href={soc.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center justify-between px-4 py-3 bg-[#FFFFFF] border border-[#E4DED2] rounded-md hover:border-[#B58938] transition-colors text-sm"
+                    >
+                      <span>
+                        <strong className="font-semibold text-[#0D2F24]">
+                          {soc.label}
+                        </strong>
+                        <span className="text-[#5A635E] ml-2">{soc.handle}</span>
+                      </span>
+                      <ExternalLink className="w-4 h-4 text-[#B58938] shrink-0" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Contact Form with Field-Level Errors */}
+          <div className="lg:col-span-7">
+            <div className="bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6 sm:p-10">
+              <p className="text-xs font-semibold tracking-[0.18em] uppercase text-[#B58938] mb-2">
+                Formulir Pesan · {HAS_REMOTE_API ? 'POST /api/pesan/' : 'Siap Integrasi DRF'}
+              </p>
+              <h2 className="font-serif text-3xl font-semibold text-[#0D2F24]">
+                Kirim Pesan ke Sekretariat
+              </h2>
+              <p className="text-sm text-[#5A635E] mt-2 leading-relaxed">
+                Sampaikan pertanyaan seputar kunjungan studi banding, layanan musafir rombongan, titipan sedekah makan gratis, maupun saran layanan umat. Pesan minimal 20 karakter.
+              </p>
+
+              {submitted && (
+                <div
+                  role="status"
+                  className="mt-6 p-4 rounded-md bg-[#EBF3EF] border border-[#BBD5C8] flex items-start gap-3 text-sm text-[#0D2F24]"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-[#14533C] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold">Pesan Anda berhasil dikirim!</p>
+                    <p className="text-xs text-[#3D4641] mt-0.5">
+                      Formulir telah dikosongkan dan pesan masuk dapat dilihat pengurus pada halaman Kelola → Pesan Masuk.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {generalError && (
+                <p
+                  role="alert"
+                  className="mt-5 text-sm text-[#8F2A2A] bg-[#FBF2F2] border border-[#EACCCC] rounded-md px-4 py-3"
+                >
+                  {generalError}
+                </p>
+              )}
+
+              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-xs font-semibold text-[#1E2421] mb-1.5"
+                    >
+                      Nama Lengkap
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      value={name}
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        clearFieldError('name');
+                      }}
+                      placeholder="Contoh: Ahmad Hidayat"
+                      className={`w-full px-4 py-2.5 text-sm bg-[#FBF9F5] border rounded-md text-[#1E2421] focus:outline-none ${
+                        fieldErrors.name
+                          ? 'border-[#B23B3B] focus:border-[#8F2A2A]'
+                          : 'border-[#D8D1C4] focus:border-[#14533C]'
+                      }`}
+                    />
+                    {fieldErrors.name && (
+                      <p className="mt-1.5 text-xs font-medium text-[#8F2A2A]">
+                        {fieldErrors.name}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="block text-xs font-semibold text-[#1E2421] mb-1.5"
+                    >
+                      Alamat Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      value={email}
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        clearFieldError('email');
+                      }}
+                      placeholder="nama@email.id"
+                      className={`w-full px-4 py-2.5 text-sm bg-[#FBF9F5] border rounded-md text-[#1E2421] focus:outline-none ${
+                        fieldErrors.email
+                          ? 'border-[#B23B3B] focus:border-[#8F2A2A]'
+                          : 'border-[#D8D1C4] focus:border-[#14533C]'
+                      }`}
+                    />
+                    {fieldErrors.email && (
+                      <p className="mt-1.5 text-xs font-medium text-[#8F2A2A]">
+                        {fieldErrors.email}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-subject"
+                    className="block text-xs font-semibold text-[#1E2421] mb-1.5"
+                  >
+                    Subjek / Perihal
+                  </label>
+                  <input
+                    id="contact-subject"
+                    type="text"
+                    value={subject}
+                    aria-invalid={Boolean(fieldErrors.subject)}
+                    onChange={(e) => {
+                      setSubject(e.target.value);
+                      clearFieldError('subject');
+                    }}
+                    placeholder="Mis. Pertanyaan layanan penginapan / jadwal kajian"
+                    className={`w-full px-4 py-2.5 text-sm bg-[#FBF9F5] border rounded-md text-[#1E2421] focus:outline-none ${
+                      fieldErrors.subject
+                        ? 'border-[#B23B3B] focus:border-[#8F2A2A]'
+                        : 'border-[#D8D1C4] focus:border-[#14533C]'
+                    }`}
+                  />
+                  {fieldErrors.subject && (
+                    <p className="mt-1.5 text-xs font-medium text-[#8F2A2A]">
+                      {fieldErrors.subject}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label
+                      htmlFor="contact-body"
+                      className="block text-xs font-semibold text-[#1E2421]"
+                    >
+                      Isi Pesan
+                    </label>
+                    <span className="text-[11px] text-[#5A635E] tabular-nums">
+                      {body.trim().length} / min. 20 karakter
+                    </span>
+                  </div>
+                  <textarea
+                    id="contact-body"
+                    rows={5}
+                    value={body}
+                    aria-invalid={Boolean(fieldErrors.body)}
+                    onChange={(e) => {
+                      setBody(e.target.value);
+                      clearFieldError('body');
+                    }}
+                    placeholder="Tuliskan pesan, pertanyaan, atau informasi kunjungan Anda..."
+                    className={`w-full px-4 py-2.5 text-sm bg-[#FBF9F5] border rounded-md text-[#1E2421] focus:outline-none resize-y ${
+                      fieldErrors.body
+                        ? 'border-[#B23B3B] focus:border-[#8F2A2A]'
+                        : 'border-[#D8D1C4] focus:border-[#14533C]'
+                    }`}
+                  />
+                  {fieldErrors.body && (
+                    <p className="mt-1.5 text-xs font-medium text-[#8F2A2A]">
+                      {fieldErrors.body}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#0D2F24] text-[#FBF9F5] text-sm font-semibold hover:bg-[#14533C] disabled:opacity-60 transition-colors cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  {submitting ? 'Mengirim...' : 'Kirim Pesan Sekarang'}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        {/* Google Maps Embed */}
+        <div className="mt-14 pt-12 border-t border-[#E4DED2]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <p className="text-xs font-semibold tracking-[0.18em] uppercase text-[#B58938] mb-1">
+                Peta Lokasi
+              </p>
+              <h2 className="font-serif text-3xl font-semibold text-[#0D2F24]">
+                Temukan Lokasi Kami di Pusat Kota Sragen
+              </h2>
+            </div>
+            <a
+              href={profile.mapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-[#14533C] text-sm font-semibold text-[#14533C] hover:bg-[#14533C] hover:text-[#FBF9F5] transition-colors whitespace-nowrap shrink-0"
+            >
+              Buka Rute di Google Maps
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          </div>
+
+          <div className="w-full h-[380px] sm:h-[440px] rounded-lg overflow-hidden border border-[#E4DED2] bg-[#EAE4D8]">
+            <iframe
+              title="Peta Lokasi Masjid Raya Al Falah Sragen"
+              src={profile.mapsEmbedUrl}
+              className="w-full h-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
