@@ -1,4 +1,5 @@
-import { ChangeEvent, FormEvent, useState } from 'react';
+import { wibDay } from '../utils/wib';
+import { ChangeEvent, FormEvent, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -28,7 +29,7 @@ import { makeUniqueSlug } from '../services/api';
 interface AdminPageProps {
   data: SiteData;
   session: AuthSession;
-  onUpdateData: (updater: (prev: SiteData) => SiteData) => void;
+  onUpdateData: (updater: (prev: SiteData) => SiteData) => boolean;
   onResetData: () => void;
   onLogout: () => void;
   onNavigate: (path: string) => void;
@@ -44,7 +45,7 @@ type AdminTab =
   | 'profil'
   | 'pesan';
 
-const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // Maks 4 MB agar kompatibel batas Vercel 4,5 MB
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 const IMAGE_CHOICES = [
   { label: 'Eksterior Masjid', value: IMAGES.hero },
@@ -77,6 +78,8 @@ export function AdminPage({
   const [newsSummary, setNewsSummary] = useState('');
   const [newsContent, setNewsContent] = useState('');
   const [newsImage, setNewsImage] = useState<string>(IMAGES.hero);
+  const imageRequest = useRef(0);
+  const [processingImage, setProcessingImage] = useState(false);
   const [uploadError, setUploadError] = useState('');
 
   // Agenda form
@@ -116,6 +119,8 @@ export function AdminPage({
   const draftCount = data.articles.filter((a) => a.status === 'draf').length;
 
   const resetArticleForm = () => {
+    imageRequest.current++;
+    setProcessingImage(false);
     setEditingArticleId(null);
     setNewsTitle('');
     setNewsCategory('Berita Terbaru');
@@ -128,6 +133,8 @@ export function AdminPage({
   };
 
   const handleEditArticle = (item: ArticleItem) => {
+    imageRequest.current++;
+    setProcessingImage(false);
     setEditingArticleId(item.id);
     setNewsTitle(item.title);
     setNewsCategory(item.category);
@@ -139,29 +146,49 @@ export function AdminPage({
     setUploadError('');
   };
 
-  const handleImageFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setUploadError('File harus berupa gambar (JPG, PNG, atau WebP).');
+    e.target.value = '';
+    const request = ++imageRequest.current;
+    setUploadError('');
+    setProcessingImage(false);
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setUploadError('Pilih gambar JPG, PNG, atau WebP.');
       return;
     }
     if (file.size > MAX_UPLOAD_BYTES) {
       setUploadError('Ukuran gambar melebihi batas 4 MB.');
       return;
     }
-    setUploadError('');
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setNewsImage(reader.result);
+    setProcessingImage(true);
+    try {
+      const bitmap = await createImageBitmap(file);
+      try {
+        if (request !== imageRequest.current) return;
+        const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas unavailable');
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const image = canvas.toDataURL('image/webp', 0.8);
+        if (image === 'data:,') throw new Error('Empty image');
+        setNewsImage(image);
+      } finally {
+        bitmap.close();
       }
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      if (request === imageRequest.current) setUploadError('Gambar gagal dibaca. Pilih file lain.');
+    } finally {
+      if (request === imageRequest.current) setProcessingImage(false);
+    }
   };
 
   const handleSubmitArticle = (e: FormEvent) => {
     e.preventDefault();
+    if (processingImage || uploadError) return;
     if (!newsTitle.trim() || !newsSummary.trim()) {
       onToast('Judul dan ringkasan berita wajib diisi.');
       return;
@@ -173,7 +200,7 @@ export function AdminPage({
       .filter(Boolean);
 
     if (editingArticleId) {
-      onUpdateData((prev) => ({
+      if (!onUpdateData((prev) => ({
         ...prev,
         articles: prev.articles.map((art) =>
           art.id === editingArticleId
@@ -189,7 +216,7 @@ export function AdminPage({
               }
             : art
         ),
-      }));
+      }))) return;
       onToast('Perubahan berita berhasil disimpan.');
       resetArticleForm();
       return;
@@ -197,6 +224,7 @@ export function AdminPage({
 
     const now = new Date();
     const todayLabel = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -208,7 +236,7 @@ export function AdminPage({
       title: newsTitle.trim(),
       category: newsCategory,
       date: todayLabel,
-      isoDate: now.toISOString().slice(0, 10),
+      isoDate: wibDay(now),
       author: newsAuthor.trim() || 'Sekretariat Takmir',
       readTime: '3 menit baca',
       summary: newsSummary.trim(),
@@ -217,7 +245,7 @@ export function AdminPage({
       featured: false,
       status: newsStatus,
     };
-    onUpdateData((prev) => ({ ...prev, articles: [newItem, ...prev.articles] }));
+    if (!onUpdateData((prev) => ({ ...prev, articles: [newItem, ...prev.articles] }))) return;
     onToast(
       newsStatus === 'terbit'
         ? 'Berita baru berhasil diterbitkan dan langsung tampil di beranda.'
@@ -238,13 +266,13 @@ export function AdminPage({
       type: agendaType,
       speaker: agendaSpeaker.trim(),
       dateLabel: agendaDateLabel.trim(),
-      isoDate: agendaIsoDate || new Date().toISOString().slice(0, 10),
+      isoDate: agendaIsoDate || wibDay(),
       time: agendaTime.trim() || '05.00 – 06.15 WIB',
       location: agendaLocation.trim() || 'Ruang Salat Utama',
       description: `Agenda ${agendaType.toLowerCase()} bersama ${agendaSpeaker.trim()} bertempat di ${agendaLocation.trim() || 'Ruang Salat Utama'}.`,
       image: agendaImage,
     };
-    onUpdateData((prev) => ({ ...prev, agendas: [newItem, ...prev.agendas] }));
+    if (!onUpdateData((prev) => ({ ...prev, agendas: [newItem, ...prev.agendas] }))) return;
     setAgendaTitle('');
     setAgendaSpeaker('');
     setAgendaDateLabel('');
@@ -272,7 +300,7 @@ export function AdminPage({
       image: progImage,
       order: data.programs.length + 1,
     };
-    onUpdateData((prev) => ({ ...prev, programs: [...prev.programs, newItem] }));
+    if (!onUpdateData((prev) => ({ ...prev, programs: [...prev.programs, newItem] }))) return;
     setProgTitle('');
     setProgSchedule('');
     setProgLocation('');
@@ -287,6 +315,7 @@ export function AdminPage({
       return;
     }
     const monthYear = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
       month: 'long',
       year: 'numeric',
     }).format(new Date());
@@ -301,7 +330,7 @@ export function AdminPage({
       image: galImage,
       videoDuration: galCategory === 'Video' ? '03:15' : undefined,
     };
-    onUpdateData((prev) => ({ ...prev, gallery: [newItem, ...prev.gallery] }));
+    if (!onUpdateData((prev) => ({ ...prev, gallery: [newItem, ...prev.gallery] }))) return;
     setGalTitle('');
     setGalCaption('');
     onToast('Dokumentasi galeri berhasil ditambahkan.');
@@ -309,7 +338,7 @@ export function AdminPage({
 
   const handleSaveProfile = (e: FormEvent) => {
     e.preventDefault();
-    onUpdateData((prev) => ({
+    if (!onUpdateData((prev) => ({
       ...prev,
       profile: {
         ...prev.profile,
@@ -321,17 +350,17 @@ export function AdminPage({
         email: profileEmail.trim() || prev.profile.email,
         stats: profileStats.slice(0, 3),
       },
-    }));
+    }))) return;
     onToast('Perubahan profil & 3 angka penting berhasil disimpan.');
   };
 
   const handleMarkMessageRead = (id: string) => {
-    onUpdateData((prev) => ({
+    if (!onUpdateData((prev) => ({
       ...prev,
       messages: prev.messages.map((m) =>
         m.id === id ? { ...m, isRead: true, status: 'dibaca' } : m
       ),
-    }));
+    }))) return;
     onToast('Pesan ditandai sudah dibaca.');
   };
 
@@ -542,7 +571,7 @@ export function AdminPage({
                     Pilih File Gambar
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={handleImageFileChange}
                       className="sr-only"
                     />
@@ -550,7 +579,11 @@ export function AdminPage({
                   <select
                     value={IMAGE_CHOICES.some((c) => c.value === newsImage) ? newsImage : ''}
                     onChange={(e) => {
-                      if (e.target.value) setNewsImage(e.target.value);
+                      if (!e.target.value) return;
+                      imageRequest.current++;
+                      setProcessingImage(false);
+                      setUploadError('');
+                      setNewsImage(e.target.value);
                     }}
                     aria-label="Pilih foto bawaan"
                     className="flex-1 px-2.5 py-2 text-xs bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
@@ -563,6 +596,7 @@ export function AdminPage({
                     ))}
                   </select>
                 </div>
+                {processingImage && <p role="status">Memproses gambar…</p>}
                 {uploadError && (
                   <p className="text-xs text-[#8F2A2A] mt-1.5">{uploadError}</p>
                 )}
@@ -615,6 +649,7 @@ export function AdminPage({
 
               <button
                 type="submit"
+                disabled={processingImage || !!uploadError}
                 className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md bg-[#0D2F24] text-[#FBF9F5] text-sm font-semibold hover:bg-[#14533C] transition-colors cursor-pointer"
               >
                 {editingArticleId ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -681,12 +716,12 @@ export function AdminPage({
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    onUpdateData((prev) => ({
+                                    if (!onUpdateData((prev) => ({
                                       ...prev,
                                       articles: prev.articles.filter(
                                         (a) => a.id !== item.id
                                       ),
-                                    }));
+                                    }))) return;
                                     setConfirmDeleteKey(null);
                                     onToast('Berita berhasil dihapus.');
                                   }}
@@ -789,10 +824,10 @@ export function AdminPage({
                             <button
                               type="button"
                               onClick={() => {
-                                onUpdateData((prev) => ({
+                                if (!onUpdateData((prev) => ({
                                   ...prev,
                                   messages: prev.messages.filter((m) => m.id !== msg.id),
-                                }));
+                                }))) return;
                                 setConfirmDeleteKey(null);
                                 onToast('Pesan dihapus.');
                               }}
@@ -951,10 +986,10 @@ export function AdminPage({
                           <button
                             type="button"
                             onClick={() => {
-                              onUpdateData((prev) => ({
+                              if (!onUpdateData((prev) => ({
                                 ...prev,
                                 agendas: prev.agendas.filter((a) => a.id !== item.id),
-                              }));
+                              }))) return;
                               setConfirmDeleteKey(null);
                               onToast('Agenda berhasil dihapus.');
                             }}
@@ -1092,10 +1127,10 @@ export function AdminPage({
                           <button
                             type="button"
                             onClick={() => {
-                              onUpdateData((prev) => ({
+                              if (!onUpdateData((prev) => ({
                                 ...prev,
                                 programs: prev.programs.filter((p) => p.id !== item.id),
-                              }));
+                              }))) return;
                               setConfirmDeleteKey(null);
                               onToast('Layanan berhasil dihapus.');
                             }}
@@ -1225,10 +1260,10 @@ export function AdminPage({
                           <button
                             type="button"
                             onClick={() => {
-                              onUpdateData((prev) => ({
+                              if (!onUpdateData((prev) => ({
                                 ...prev,
                                 gallery: prev.gallery.filter((g) => g.id !== item.id),
-                              }));
+                              }))) return;
                               setConfirmDeleteKey(null);
                               onToast('Dokumentasi berhasil dihapus.');
                             }}

@@ -1,3 +1,4 @@
+import { wibDay } from './utils/wib';
 import { useCallback, useEffect, useState } from 'react';
 import {
   AgendaItem,
@@ -63,6 +64,8 @@ export default function App() {
     pathname: window.location.pathname,
     search: window.location.search,
   }));
+  const [today, setToday] = useState(() => wibDay());
+  const [tomorrowSchedule, setTomorrowSchedule] = useState<PrayerScheduleResult>();
   const [prayerSchedule, setPrayerSchedule] = useState<PrayerScheduleResult>(() =>
     calculateSragenPrayerTimes()
   );
@@ -94,15 +97,6 @@ export default function App() {
     }
   }, [route.name, session, navigate]);
 
-  // Sinkronisasi localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch {
-      // Ignore storage quota errors cleanly
-    }
-  }, [data]);
-
   // Cek ketersediaan API jika VITE_API_URL diisi
   const runApiProbe = useCallback(async () => {
     if (!HAS_REMOTE_API) {
@@ -125,14 +119,31 @@ export default function App() {
   }, [runApiProbe]);
 
   useEffect(() => {
+    const refresh = () => setToday(wibDay());
+    const timer = window.setInterval(refresh, 1000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
+  useEffect(() => {
     let mounted = true;
-    fetchSragenPrayerTimes().then((res) => {
+    const date = new Date(today + 'T00:00:00+07:00');
+    const tomorrow = new Date(date.getTime() + 86400000);
+    setPrayerSchedule(calculateSragenPrayerTimes(date));
+    setTomorrowSchedule(calculateSragenPrayerTimes(tomorrow));
+    fetchSragenPrayerTimes(date).then((res) => {
       if (mounted) setPrayerSchedule(res);
+    });
+    fetchSragenPrayerTimes(tomorrow).then((res) => {
+      if (mounted) setTomorrowSchedule(res);
     });
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [today]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -239,16 +250,25 @@ export default function App() {
   }, [toast]);
 
   const handleUpdateData = (updater: (prev: SiteData) => SiteData) => {
-    setData((prev) => updater(prev));
+    const next = updater(data);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      setToast('Gagal menyimpan. Periksa izin penyimpanan atau kosongkan ruang di browser.');
+      return false;
+    }
+    setData(next);
+    return true;
   };
 
   const handleResetData = () => {
-    setData(INITIAL_SITE_DATA);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
-      // Ignore
+      setToast('Data gagal direset. Periksa izin penyimpanan browser.');
+      return;
     }
+    setData(INITIAL_SITE_DATA);
     setToast('Seluruh data berhasil dikembalikan ke data awal.');
   };
 
@@ -256,6 +276,7 @@ export default function App() {
     payload: Pick<ContactMessage, 'name' | 'email' | 'contact' | 'subject' | 'body'>
   ) => {
     const timestamp = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -271,11 +292,10 @@ export default function App() {
       status: 'baru',
     };
 
-    setData((prev) => ({
+    return handleUpdateData((prev) => ({
       ...prev,
       messages: [newMessage, ...prev.messages],
     }));
-    setToast('Pesan berhasil dikirim ke sekretariat takmir.');
   };
 
   const handleLoginSuccess = (newSession: AuthSession) => {
@@ -315,6 +335,7 @@ export default function App() {
           <HomePage
             data={data}
             prayerSchedule={prayerSchedule}
+            tomorrowSchedule={tomorrowSchedule}
             onNavigate={navigate}
             onOpenAgenda={setActiveAgenda}
           />
@@ -377,6 +398,7 @@ export default function App() {
       case 'agenda':
         return (
           <AgendaPage
+            todayIso={today}
             agendas={data.agendas}
             activeWaktu={route.waktu}
             onChangeWaktu={handleAgendaWaktuChange}

@@ -1,3 +1,4 @@
+import { wibClock, wibDay } from './wib';
 import { PrayerScheduleResult, PrayerTimeEntry } from '../types';
 
 const SRAGEN_LAT = -7.4272;
@@ -32,9 +33,7 @@ function formatHour(hourValue: number): string {
  * Used immediately before API resolves and whenever offline.
  */
 export function calculateSragenPrayerTimes(date: Date = new Date()): PrayerScheduleResult {
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
+  const [year, month, day] = wibDay(date).split('-').map(Number);
 
   let y = year;
   let m = month;
@@ -94,6 +93,7 @@ export function calculateSragenPrayerTimes(date: Date = new Date()): PrayerSched
   ];
 
   const dateLabel = new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -103,6 +103,7 @@ export function calculateSragenPrayerTimes(date: Date = new Date()): PrayerSched
   let hijriLabel = 'Kalender Hijriah';
   try {
     hijriLabel = new Intl.DateTimeFormat('id-ID-u-ca-islamic', {
+      timeZone: 'Asia/Jakarta',
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -123,9 +124,7 @@ export async function fetchSragenPrayerTimes(
   date: Date = new Date()
 ): Promise<PrayerScheduleResult> {
   const fallback = calculateSragenPrayerTimes(date);
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const yyyy = date.getFullYear();
+  const [yyyy, mm, dd] = wibDay(date).split('-');
 
   try {
     const controller = new AbortController();
@@ -170,12 +169,14 @@ export async function fetchSragenPrayerTimes(
 
 export function getNextPrayerInfo(
   entries: PrayerTimeEntry[],
-  now: Date
+  now: Date,
+  tomorrow?: PrayerTimeEntry[]
 ): { nextKey: PrayerTimeEntry['key']; nextLabel: string; nextTime: string; countdown: string } {
   const obligatory: PrayerTimeEntry[] = entries.filter((e) =>
     ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].includes(e.key)
   );
-  const currentSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  const local = wibClock(now);
+  const currentSec = local.getUTCHours() * 3600 + local.getUTCMinutes() * 60 + local.getUTCSeconds();
 
   for (const item of obligatory) {
     const [hh, mm] = item.time.split(':').map(Number);
@@ -191,7 +192,7 @@ export function getNextPrayerInfo(
     }
   }
 
-  const fajr = obligatory[0] || entries[1];
+  const fajr = tomorrow?.find((entry) => entry.key === 'Fajr') || obligatory[0] || entries[1];
   const [hh, mm] = fajr.time.split(':').map(Number);
   const diff = 24 * 3600 - currentSec + (hh * 3600 + mm * 60);
   return {

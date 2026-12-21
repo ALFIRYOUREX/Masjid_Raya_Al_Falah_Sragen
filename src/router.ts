@@ -13,6 +13,14 @@ export type MatchedRoute =
   | { name: 'kelola' }
   | { name: 'not-found'; path: string };
 
+function decodeSlug(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return '';
+  }
+}
+
 export function parseRoute(pathname: string, search: string): MatchedRoute {
   const cleanPath = (pathname || '/').replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(search);
@@ -21,7 +29,7 @@ export function parseRoute(pathname: string, search: string): MatchedRoute {
   if (cleanPath === '/profil') return { name: 'profil' };
   if (cleanPath === '/layanan' || cleanPath === '/program') return { name: 'layanan' };
   if (cleanPath.startsWith('/layanan/')) {
-    const slug = decodeURIComponent(cleanPath.slice('/layanan/'.length));
+    const slug = decodeSlug(cleanPath.slice('/layanan/'.length));
     if (slug && !slug.includes('/')) {
       return { name: 'layanan-detail', slug };
     }
@@ -33,7 +41,7 @@ export function parseRoute(pathname: string, search: string): MatchedRoute {
     return { name: 'berita', page, q };
   }
   if (cleanPath.startsWith('/berita/')) {
-    const slug = decodeURIComponent(cleanPath.slice('/berita/'.length));
+    const slug = decodeSlug(cleanPath.slice('/berita/'.length));
     if (slug && !slug.includes('/')) {
       return { name: 'berita-detail', slug };
     }
@@ -53,3 +61,4 @@ export function parseRoute(pathname: string, search: string): MatchedRoute {
 
   return { name: 'not-found', path: cleanPath };
 }
+
