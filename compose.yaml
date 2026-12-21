@@ -1,0 +1,10 @@
+# Bagian web siap dijalankan sendiri. Tambahkan db dan api saat backend tersedia.
+services:
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL-http://localhost:8000}
+        VITE_AUTH_SCHEME: ${VITE_AUTH_SCHEME:-Bearer}
+    ports:
+      - "3000:80"
