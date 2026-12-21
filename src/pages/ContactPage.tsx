@@ -16,7 +16,7 @@ interface ContactPageProps {
   profile: MosqueProfile;
   onSaveLocalMessage: (
     msg: Pick<ContactMessage, 'name' | 'email' | 'contact' | 'subject' | 'body'>
-  ) => void;
+  ) => boolean;
 }
 
 export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
@@ -58,13 +58,16 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
       return;
     }
 
-    onSaveLocalMessage({
+    if (!result.remote && !onSaveLocalMessage({
       name: name.trim(),
       email: email.trim(),
       contact: email.trim(),
       subject: subject.trim(),
       body: body.trim(),
-    });
+    })) {
+      setGeneralError('Pesan simulasi gagal disimpan. Periksa ruang dan izin penyimpanan browser.');
+      return;
+    }
     setFieldErrors({});
     setName('');
     setEmail('');
@@ -184,12 +187,15 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
           <div className="lg:col-span-7">
             <div className="bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6 sm:p-10">
               <p className="text-xs font-semibold tracking-[0.18em] uppercase text-[#B58938] mb-2">
-                Formulir Pesan · {HAS_REMOTE_API ? 'POST /api/pesan/' : 'Siap Integrasi DRF'}
+                Formulir Pesan · {HAS_REMOTE_API ? 'Sekretariat' : 'Simulasi lokal'}
               </p>
               <h2 className="font-serif text-3xl font-semibold text-[#0D2F24]">
-                Kirim Pesan ke Sekretariat
+                {HAS_REMOTE_API ? 'Kirim Pesan ke Sekretariat' : 'Simulasi Pesan Kontak'}
               </h2>
               <p className="text-sm text-[#5A635E] mt-2 leading-relaxed">
+                {!HAS_REMOTE_API && (
+                  <strong className="block mb-2">Pesan hanya disimpan di browser ini dan tidak dikirim ke pengurus. Gunakan data contoh.</strong>
+                )}
                 Sampaikan pertanyaan seputar kunjungan studi banding, layanan musafir rombongan, titipan sedekah makan gratis, maupun saran layanan umat. Pesan minimal 20 karakter.
               </p>
 
@@ -200,9 +206,9 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
                 >
                   <CheckCircle2 className="w-5 h-5 text-[#14533C] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold">Pesan Anda berhasil dikirim!</p>
+                    <p className="font-semibold">{HAS_REMOTE_API ? 'Pesan Anda berhasil dikirim!' : 'Pesan simulasi tersimpan di browser ini.'}</p>
                     <p className="text-xs text-[#3D4641] mt-0.5">
-                      Formulir telah dikosongkan dan pesan masuk dapat dilihat pengurus pada halaman Kelola → Pesan Masuk.
+                      {HAS_REMOTE_API ? 'Terima kasih telah menghubungi sekretariat.' : 'Pesan tidak dikirim ke pengurus.'}
                     </p>
                   </div>
                 </div>
@@ -351,7 +357,7 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#0D2F24] text-[#FBF9F5] text-sm font-semibold hover:bg-[#14533C] disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
-                  {submitting ? 'Mengirim...' : 'Kirim Pesan Sekarang'}
+                  {submitting ? 'Memproses...' : HAS_REMOTE_API ? 'Kirim Pesan Sekarang' : 'Simpan Pesan Simulasi'}
                 </button>
               </form>
             </div>

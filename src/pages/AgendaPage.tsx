@@ -5,6 +5,7 @@ import { PageHeader } from '../components/PageHeader';
 import { SmartImage } from '../components/SmartImage';
 
 interface AgendaPageProps {
+  todayIso: string;
   agendas: AgendaItem[];
   activeWaktu: 'akan-datang' | 'selesai';
   onChangeWaktu: (waktu: 'akan-datang' | 'selesai') => void;
@@ -19,6 +20,7 @@ const TYPE_TABS: ('Semua' | AgendaType)[] = [
 ];
 
 export function AgendaPage({
+  todayIso,
   agendas,
   activeWaktu,
   onChangeWaktu,
@@ -26,8 +28,6 @@ export function AgendaPage({
 }: AgendaPageProps) {
   const [selectedType, setSelectedType] = useState<'Semua' | AgendaType>('Semua');
   const [query, setQuery] = useState('');
-
-  const todayIso = new Date().toISOString().slice(0, 10);
 
   const upcoming = agendas
     .filter((a) => a.isoDate >= todayIso)

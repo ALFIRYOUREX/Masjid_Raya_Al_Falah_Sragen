@@ -1,3 +1,4 @@
+import { wibDay } from '../utils/wib';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Calendar, Clock, MapPin } from 'lucide-react';
 import {
@@ -12,6 +13,7 @@ import { getNextPrayerInfo } from '../utils/prayerTimes';
 interface HomePageProps {
   data: SiteData;
   prayerSchedule: PrayerScheduleResult;
+  tomorrowSchedule?: PrayerScheduleResult;
   onNavigate: (path: string) => void;
   onOpenAgenda: (agenda: AgendaItem) => void;
 }
@@ -19,6 +21,7 @@ interface HomePageProps {
 export function HomePage({
   data,
   prayerSchedule,
+  tomorrowSchedule,
   onNavigate,
   onOpenAgenda,
 }: HomePageProps) {
@@ -30,7 +33,7 @@ export function HomePage({
     return () => clearInterval(timer);
   }, []);
 
-  const nextPrayer = getNextPrayerInfo(prayerSchedule.entries, now);
+  const nextPrayer = getNextPrayerInfo(prayerSchedule.entries, now, tomorrowSchedule?.entries);
   const keyStats = profile.stats.slice(0, 3);
   const featuredPrograms = programs.filter((p) => p.featured).slice(0, 3);
   const displayPrograms =
@@ -40,7 +43,7 @@ export function HomePage({
   const leadArticle = publishedArticles[0];
   const secondaryArticles = publishedArticles.slice(1, 3);
 
-  const todayIso = now.toISOString().slice(0, 10);
+  const todayIso = wibDay(now);
   const upcomingAgendas = agendas
     .filter((a) => a.isoDate >= todayIso)
     .sort((a, b) => a.isoDate.localeCompare(b.isoDate))
