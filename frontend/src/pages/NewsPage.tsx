@@ -1,3 +1,4 @@
+import { wibDay } from '../utils/wib';
 import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { ArticleCategory, ArticleItem } from '../types';
@@ -6,6 +7,7 @@ import { SmartImage } from '../components/SmartImage';
 
 interface NewsPageProps {
   articles: ArticleItem[];
+  serverCount?: number;
   page: number;
   searchQuery: string;
   onUpdateUrl: (nextPage: number, nextQuery: string) => void;
@@ -24,6 +26,7 @@ const CATEGORIES: ('Semua' | ArticleCategory)[] = [
 ];
 
 export function NewsPage({
+  serverCount,
   articles,
   page,
   searchQuery,
@@ -41,7 +44,7 @@ export function NewsPage({
 
   // Hanya berita berstatus terbit yang tampil di halaman publik
   const published = articles
-    .filter((item) => item.status === 'terbit')
+    .filter((item) => item.status === 'terbit' && (!item.isoDate || item.isoDate <= wibDay()))
     .sort((a, b) => b.isoDate.localeCompare(a.isoDate));
 
   const filtered = published.filter((item) => {
@@ -57,10 +60,10 @@ export function NewsPage({
     return matchCategory && matchQuery;
   });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil((serverCount ?? filtered.length) / PAGE_SIZE));
   const safePage = Math.min(Math.max(1, page), totalPages);
   const startIndex = (safePage - 1) * PAGE_SIZE;
-  const pageItems = filtered.slice(startIndex, startIndex + PAGE_SIZE);
+  const pageItems = serverCount !== undefined ? published : filtered.slice(startIndex, startIndex + PAGE_SIZE);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,7 +82,7 @@ export function NewsPage({
         {/* Filter Kategori & Pencarian URL */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-8 border-b border-[#E4DED2] mb-10">
           <div className="flex flex-wrap items-center gap-2">
-            {CATEGORIES.map((category) => {
+            {serverCount === undefined && CATEGORIES.map((category) => {
               const active = selectedCategory === category;
               return (
                 <button
@@ -132,7 +135,7 @@ export function NewsPage({
         {/* Ringkasan Hasil Pencarian */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A635E] mb-6">
           <p className="tabular-nums">
-            Menampilkan {pageItems.length} dari {filtered.length} berita terbit
+            Menampilkan {pageItems.length} dari {serverCount ?? filtered.length} berita terbit
             {searchQuery.trim() ? ` untuk kata kunci "${searchQuery.trim()}"` : ''}
             <span className="mx-2">·</span>
             Halaman {safePage} dari {totalPages}
@@ -157,7 +160,7 @@ export function NewsPage({
               Tidak ditemukan berita yang sesuai
             </p>
             <p className="text-sm text-[#5A635E] mt-2">
-              Ubah kata kunci pencarian atau pilih kategori “Semua”.
+              Coba gunakan kata kunci yang lebih singkat.
             </p>
           </div>
         ) : (

@@ -30,11 +30,11 @@ export function AgendaPage({
   const [query, setQuery] = useState('');
 
   const upcoming = agendas
-    .filter((a) => a.isoDate >= todayIso)
+    .filter((a) => a.upcoming ?? (a.isoDate >= todayIso))
     .sort((a, b) => a.isoDate.localeCompare(b.isoDate));
 
   const past = agendas
-    .filter((a) => a.isoDate < todayIso)
+    .filter((a) => !(a.upcoming ?? (a.isoDate >= todayIso)))
     .sort((a, b) => b.isoDate.localeCompare(a.isoDate));
 
   const pool = activeWaktu === 'akan-datang' ? upcoming : past;

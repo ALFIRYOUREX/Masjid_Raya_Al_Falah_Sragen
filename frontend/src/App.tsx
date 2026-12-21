@@ -1,3 +1,6 @@
+import { useLocation, useNavigate } from 'react-router-dom';
+import { emptySite, loadPublic } from './services/drf';
+import { RemoteAdmin } from './pages/RemoteAdmin';
 import { wibDay } from './utils/wib';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -12,7 +15,7 @@ import { parseRoute } from './router';
 import {
   HAS_REMOTE_API,
   loadAuthSession,
-  probeRemoteApi,
+
   saveAuthSession,
   setPageMeta,
 } from './services/api';
@@ -58,12 +61,10 @@ function loadSiteData(): SiteData {
 }
 
 export default function App() {
-  const [data, setData] = useState<SiteData>(loadSiteData);
+  const [data, setData] = useState<SiteData>(() => HAS_REMOTE_API ? emptySite : loadSiteData());
   const [session, setSession] = useState<AuthSession | null>(loadAuthSession);
-  const [locationState, setLocationState] = useState(() => ({
-    pathname: window.location.pathname,
-    search: window.location.search,
-  }));
+  const locationState = useLocation();
+  const go = useNavigate();
   const [today, setToday] = useState(() => wibDay());
   const [tomorrowSchedule, setTomorrowSchedule] = useState<PrayerScheduleResult>();
   const [prayerSchedule, setPrayerSchedule] = useState<PrayerScheduleResult>(() =>
@@ -78,17 +79,9 @@ export default function App() {
   const route = parseRoute(locationState.pathname, locationState.search);
 
   const navigate = useCallback((to: string, replace = false) => {
-    const url = new URL(to, window.location.origin);
-    if (replace) {
-      window.history.replaceState({}, '', `${url.pathname}${url.search}`);
-    } else {
-      window.history.pushState({}, '', `${url.pathname}${url.search}`);
-    }
-    setLocationState({ pathname: url.pathname, search: url.search });
-    if (!replace) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
+    go(to, { replace });
+    if (!replace) window.scrollTo({top: 0, behavior: 'smooth'});
+  }, [go]);
 
   // Proteksi rute /kelola: jika belum login, alihkan otomatis ke /masuk
   useEffect(() => {
@@ -97,26 +90,25 @@ export default function App() {
     }
   }, [route.name, session, navigate]);
 
-  // Cek ketersediaan API jika VITE_API_URL diisi
-  const runApiProbe = useCallback(async () => {
-    if (!HAS_REMOTE_API) {
-      setApiLoading(false);
-      setApiError(null);
-      return;
-    }
-    setApiLoading(true);
-    const ok = await probeRemoteApi();
-    setApiLoading(false);
-    setApiError(
-      ok
-        ? null
-        : 'Server API DRF belum dapat dijangkau; menampilkan data cadangan lokal agar antarmuka tetap dapat ditinjau.'
-    );
-  }, []);
-
+  const [retry, setRetry] = useState(0);
+  const [loadedKey, setLoadedKey] = useState('');
+  const pageKey = locationState.key + today;
   useEffect(() => {
-    runApiProbe();
-  }, [runApiProbe]);
+    if (!HAS_REMOTE_API) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setApiLoading(true);
+    setApiError(null);
+    loadPublic(parseRoute(locationState.pathname, locationState.search), signal)
+      .then(next => { if (!signal.aborted) setData(next); })
+      .catch(() => {
+        if (!signal.aborted) setApiError('Data belum dapat dimuat. Periksa koneksi dan alamat API.');
+      })
+      .finally(() => {
+        if (!signal.aborted) { setLoadedKey(pageKey); setApiLoading(false); }
+      });
+    return () => controller.abort();
+  }, [pageKey, retry, locationState.pathname, locationState.search]);
 
   useEffect(() => {
     const refresh = () => setToday(wibDay());
@@ -145,17 +137,6 @@ export default function App() {
     };
   }, [today]);
 
-  useEffect(() => {
-    const onPopState = () => {
-      setLocationState({
-        pathname: window.location.pathname,
-        search: window.location.search,
-      });
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
   // Judul halaman (<title>) & meta description dinamis per halaman/slug
   useEffect(() => {
     const base = data.profile.name;
@@ -163,7 +144,7 @@ export default function App() {
       case 'beranda':
         setPageMeta(
           `${base} — ${data.profile.slogan}`,
-          data.profile.tagline
+          data.profile.tagline || 'Informasi layanan dan kegiatan masjid.'
         );
         break;
       case 'profil':
@@ -196,7 +177,7 @@ export default function App() {
         break;
       case 'berita-detail': {
         const art = data.articles.find(
-          (a) => a.slug === route.slug && a.status === 'terbit'
+          (a) => a.slug === route.slug && a.status === 'terbit' && (!a.isoDate || a.isoDate <= today)
         );
         setPageMeta(
           art ? `${art.title} — ${base}` : `Berita Tidak Ditemukan — ${base}`,
@@ -305,10 +286,10 @@ export default function App() {
     navigate('/kelola', true);
   };
 
-  const handleLogout = () => {
+  const handleLogout = (expired = false) => {
     setSession(null);
     saveAuthSession(null);
-    setToast('Anda telah keluar dari dashboard pengurus.');
+    setToast(expired ? 'Sesi berakhir. Silakan masuk kembali.' : 'Anda telah keluar dari dashboard pengurus.');
     navigate('/masuk', true);
   };
 
@@ -325,10 +306,10 @@ export default function App() {
   };
 
   const renderContent = () => {
-    if (apiLoading) {
-      return <LoadingState label="Menghubungkan ke layanan data..." />;
+    if (route.name !== 'masuk' && route.name !== 'kelola' && route.name !== 'not-found' && HAS_REMOTE_API) {
+      if (apiLoading || loadedKey !== pageKey) return <LoadingState />;
+      if (apiError) return null;
     }
-
     switch (route.name) {
       case 'beranda':
         return (
@@ -365,6 +346,7 @@ export default function App() {
       case 'berita':
         return (
           <NewsPage
+            serverCount={data.articleCount}
             articles={data.articles}
             page={route.page}
             searchQuery={route.q}
@@ -374,7 +356,7 @@ export default function App() {
         );
       case 'berita-detail': {
         const article = data.articles.find(
-          (a) => a.slug === route.slug && a.status === 'terbit'
+          (a) => a.slug === route.slug && a.status === 'terbit' && (!a.isoDate || a.isoDate <= today)
         );
         if (!article) {
           return (
@@ -385,7 +367,7 @@ export default function App() {
           );
         }
         const related = data.articles.filter(
-          (a) => a.id !== article.id && a.status === 'terbit'
+          (a) => a.id !== article.id && a.status === 'terbit' && (!a.isoDate || a.isoDate <= today)
         );
         return (
           <ArticleDetailPage
@@ -406,8 +388,10 @@ export default function App() {
           />
         );
       case 'fasilitas':
+        if (!data.facilities.length) return <h1 className="p-12 text-center">Informasi fasilitas belum tersedia.</h1>;
         return <FacilitiesPage facilities={data.facilities} />;
       case 'galeri':
+        if (!data.gallery.length) return <h1 className="p-12 text-center">Galeri belum tersedia.</h1>;
         return <GalleryPage gallery={data.gallery} />;
       case 'kontak':
         return (
@@ -425,13 +409,14 @@ export default function App() {
         );
       case 'kelola':
         if (!session) return null;
+        if (HAS_REMOTE_API) return <RemoteAdmin session={session} onLogout={handleLogout} />;
         return (
           <AdminPage
             data={data}
             session={session}
             onUpdateData={handleUpdateData}
             onResetData={handleResetData}
-            onLogout={handleLogout}
+            onLogout={() => handleLogout()}
             onNavigate={navigate}
             onToast={setToast}
           />
@@ -449,6 +434,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#1E2421]">
+      {!HAS_REMOTE_API && <p className="bg-amber-100 text-amber-950 text-center text-sm px-4 py-2">Mode simulasi · Data contoh dan ilustrasi untuk tugas kuliah. Gunakan data uji saja.</p>}
       <Navbar
         currentPath={locationState.pathname}
         session={session}
@@ -456,7 +442,7 @@ export default function App() {
         shortName={data.profile.shortName}
       />
 
-      {apiError && <ErrorBanner message={apiError} onRetry={runApiProbe} />}
+      {apiError && <ErrorBanner message={apiError} onRetry={() => setRetry(n => n + 1)} />}
 
       <main className="flex-1">{renderContent()}</main>
 

@@ -4,10 +4,10 @@ import { AuthSession, ContactFormErrors, ContactMessage } from '../types';
  * URL API dibaca strictly dari environment variable VITE_API_URL (tidak di-hardcode).
  * Jika kosong, frontend berjalan dalam mode data lokal interaktif.
  */
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+export const API_BASE_URL = (import.meta.env?.VITE_API_URL || '').trim().replace(/\/+$/, '');
 export const HAS_REMOTE_API = Boolean(API_BASE_URL);
 
-export const TOKEN_STORAGE_KEY = 'alfalah_auth_session_v1';
+export const TOKEN_STORAGE_KEY = 'alfalah_auth_session_v2';
 
 export function slugify(text: string): string {
   return text
@@ -45,10 +45,10 @@ export function setPageMeta(title: string, description?: string): void {
 
 export function loadAuthSession(): AuthSession | null {
   try {
-    const raw = localStorage.getItem(TOKEN_STORAGE_KEY);
+    const raw = sessionStorage.getItem(TOKEN_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AuthSession;
-    return parsed?.accessToken ? parsed : null;
+    return parsed?.accessToken && parsed.mode === (HAS_REMOTE_API ? "api" : "local") && parsed.origin === API_BASE_URL ? parsed : null;
   } catch {
     return null;
   }
@@ -57,9 +57,9 @@ export function loadAuthSession(): AuthSession | null {
 export function saveAuthSession(session: AuthSession | null): void {
   try {
     if (!session) {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
     } else {
-      localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(session));
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(session));
     }
   } catch {
     // Ignore storage restrictions
@@ -100,12 +100,12 @@ export function validateContactInput(input: {
   return errors;
 }
 
-export async function loginWithApiOrLocal(
+export async function loginWithApi(
   username: string,
   password: string
 ): Promise<{ ok: true; session: AuthSession } | { ok: false; error: string }> {
   const cleanUser = username.trim();
-  const cleanPass = password.trim();
+  const cleanPass = password;
 
   if (!cleanUser || !cleanPass) {
     return { ok: false, error: 'Username dan kata sandi wajib diisi.' };
@@ -115,6 +115,7 @@ export async function loginWithApiOrLocal(
     try {
       const res = await fetch(`${API_BASE_URL}/api/auth/token/`, {
         method: 'POST',
+        signal: AbortSignal.timeout(15000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: cleanUser, password: cleanPass }),
       });
@@ -128,9 +129,11 @@ export async function loginWithApiOrLocal(
         };
       }
       const data = await res.json();
+      if (!(data.access || data.token)) return {ok: false, error: "Server tidak mengembalikan token."};
       return {
         ok: true,
         session: {
+          origin: API_BASE_URL,
           accessToken: data.access || data.token || '',
           username: cleanUser,
           displayName: cleanUser,
@@ -146,24 +149,7 @@ export async function loginWithApiOrLocal(
     }
   }
 
-  // Mode demo frontend lokal saat VITE_API_URL belum diisi
-  if (cleanUser.toLowerCase() === 'admin' && cleanPass === 'alfalah2026') {
-    return {
-      ok: true,
-      session: {
-        accessToken: `demo-token-${Date.now()}`,
-        username: 'admin',
-        displayName: 'Pengurus Takmir (Demo)',
-        mode: 'local',
-        loggedInAt: new Date().toISOString(),
-      },
-    };
-  }
-
-  return {
-    ok: false,
-    error: 'Kredensial salah. Untuk mode demo lokal gunakan username "admin" dan sandi "alfalah2026".',
-  };
+  return {ok:false,error:'Masuk ke server membutuhkan VITE_API_URL.'};
 }
 
 export async function submitContactMessage(
@@ -182,6 +168,7 @@ export async function submitContactMessage(
     try {
       const res = await fetch(`${API_BASE_URL}/api/pesan/`, {
         method: 'POST',
+        signal: AbortSignal.timeout(15000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           nama: payload.name,
@@ -204,7 +191,7 @@ export async function submitContactMessage(
           message: 'Server menolak data karena belum memenuhi validasi.',
         };
       }
-      if (!res.ok) {
+      if (res.status !== 201) {
         return {
           ok: false,
           message: `Pengiriman gagal (status ${res.status}). Silakan coba beberapa saat lagi.`,
@@ -222,18 +209,3 @@ export async function submitContactMessage(
   return { ok: true, remote: false };
 }
 
-/**
- * Konfirmasi konektivitas API ringan bila VITE_API_URL diisi (mengembalikan status error bila tidak terjangkau).
- */
-export async function probeRemoteApi(): Promise<boolean> {
-  if (!HAS_REMOTE_API) return true;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3000);
-    const res = await fetch(`${API_BASE_URL}/api/profil/`, { signal: controller.signal });
-    clearTimeout(timer);
-    return res.ok;
-  } catch {
-    return false;
-  }
-}

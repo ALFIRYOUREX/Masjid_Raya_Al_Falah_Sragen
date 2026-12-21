@@ -19,6 +19,9 @@ export interface RelatedLink {
 }
 
 export interface MosqueProfile {
+  hero?: string;
+  about?: string;
+  credits?: string;
   name: string;
   shortName: string;
   orgType: 'PRM' | 'AUM Pendidikan' | 'AUM Kesehatan' | 'AUM Sosial' | 'AUM Ekonomi' | 'AUM Lainnya';
@@ -133,6 +136,7 @@ export interface ArticleItem {
 export type AgendaType = 'Kajian Rutin' | 'Khatib Jumat' | 'Kegiatan Rutin';
 
 export interface AgendaItem {
+  upcoming?: boolean;
   id: string;
   title: string;
   type: AgendaType;
@@ -179,6 +183,7 @@ export interface ContactMessage {
 }
 
 export interface SiteData {
+  articleCount?: number;
   profile: MosqueProfile;
   takmir: TakmirMember[];
   programs: ProgramItem[];
@@ -203,6 +208,7 @@ export interface PrayerScheduleResult {
 }
 
 export interface AuthSession {
+  origin?: string;
   accessToken: string;
   username: string;
   displayName: string;
@@ -216,3 +222,4 @@ export interface ContactFormErrors {
   subject?: string;
   body?: string;
 }
+

@@ -106,7 +106,7 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
                       Alamat Lengkap
                     </p>
                     <p className="text-sm text-[#1E2421] mt-1 leading-relaxed">
-                      {profile.address}, {profile.city} {profile.postalCode}
+                      {profile.address} {profile.city} {profile.postalCode}
                     </p>
                   </div>
                 </div>
@@ -115,10 +115,10 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
                   <Phone className="w-5 h-5 text-[#14533C] shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs font-semibold text-[#5A635E] uppercase tracking-wider">
-                      WhatsApp Resmi
+                      Telepon Sekretariat
                     </p>
                     <a
-                      href={`https://wa.me/${profile.whatsapp}`}
+                      href={`tel:+${profile.whatsapp}`}
                       target="_blank"
                       rel="noreferrer"
                       className="text-sm font-medium text-[#14533C] hover:underline mt-1 inline-block tabular-nums"
@@ -365,6 +365,7 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
         </div>
 
         {/* Google Maps Embed */}
+        {profile.mapsEmbedUrl && (
         <div className="mt-14 pt-12 border-t border-[#E4DED2]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
@@ -387,15 +388,16 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
           </div>
 
           <div className="w-full h-[380px] sm:h-[440px] rounded-lg overflow-hidden border border-[#E4DED2] bg-[#EAE4D8]">
-            <iframe
+            {profile.mapsEmbedUrl && <iframe
               title="Peta Lokasi Masjid Raya Al Falah Sragen"
               src={profile.mapsEmbedUrl}
               className="w-full h-full border-0"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-            />
+            />}
           </div>
         </div>
+      )}
       </section>
     </div>
   );

@@ -37,15 +37,15 @@ export function HomePage({
   const keyStats = profile.stats.slice(0, 3);
   const featuredPrograms = programs.filter((p) => p.featured).slice(0, 3);
   const displayPrograms =
-    featuredPrograms.length > 0 ? featuredPrograms : programs.slice(0, 3);
+    [...featuredPrograms, ...programs.filter(p => !p.featured)].slice(0, 3);
 
-  const publishedArticles = articles.filter((a) => a.status === 'terbit');
+  const publishedArticles = articles.filter((a) => a.status === 'terbit' && (!a.isoDate || a.isoDate <= wibDay(now))).sort((a,b) => b.isoDate.localeCompare(a.isoDate));
   const leadArticle = publishedArticles[0];
   const secondaryArticles = publishedArticles.slice(1, 3);
 
   const todayIso = wibDay(now);
   const upcomingAgendas = agendas
-    .filter((a) => a.isoDate >= todayIso)
+    .filter((a) => a.upcoming ?? (a.isoDate >= todayIso))
     .sort((a, b) => a.isoDate.localeCompare(b.isoDate))
     .slice(0, 3);
 
@@ -55,8 +55,8 @@ export function HomePage({
       <section className="relative bg-[#0D2F24] text-[#FBF9F5] overflow-hidden">
         <div className="absolute inset-0">
           <SmartImage
-            src={IMAGES.hero}
-            alt="Eksterior Masjid Raya Al Falah Sragen saat senja"
+            src={profile.hero ?? IMAGES.hero}
+            alt="Masjid Raya Al Falah Sragen"
             className="w-full h-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0D2F24]/92 via-[#0D2F24]/55 to-[#0D2F24]/30" />
@@ -92,7 +92,7 @@ export function HomePage({
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-md border border-[#FBF9F5]/35 text-[#FBF9F5] text-sm font-medium hover:bg-[#FBF9F5]/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <MapPin className="w-4 h-4" />
-                Lokasi &amp; Layanan 24 Jam
+                Lokasi &amp; Jam Layanan
               </button>
             </div>
           </div>
@@ -179,8 +179,8 @@ export function HomePage({
           <div className="lg:col-span-5">
             <div className="h-full min-h-[320px] rounded-lg overflow-hidden border border-[#E4DED2]">
               <SmartImage
-                src={IMAGES.prayerHall}
-                alt="Ruang salat utama Masjid Raya Al Falah Sragen"
+                src={profile.hero ?? IMAGES.prayerHall}
+                alt="Masjid Raya Al Falah Sragen"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -431,7 +431,7 @@ export function HomePage({
                 Singgah atau Butuh Informasi Layanan?
               </p>
               <p className="text-sm text-[#FBF9F5]/80 mt-2 leading-relaxed">
-                Masjid terbuka 24 jam bagi jamaah dan musafir. Jelajahi fasilitas istirahat, ruang salat, maupun galeri dokumentasi kegiatan kami.
+                Jelajahi fasilitas istirahat, ruang salat, maupun galeri dokumentasi kegiatan kami.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-5">
                 <button

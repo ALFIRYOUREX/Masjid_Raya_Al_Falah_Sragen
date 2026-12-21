@@ -1,0 +1,94 @@
+# Masjid Raya Al Falah Sragen
+
+Proyek kuliah Pemrograman Web berbasis Framework (TIF1336), Informatika UMS. [Ketentuan tugas](https://github.com/tif1336/2026-tugas2-membangun-website-prm-aum-dengan-drf).
+
+Frontend Vite + React, React Router, TypeScript dan Tailwind berada di [frontend](frontend/). Repositori ini belum berisi layanan Django. Kontrak di bawah perlu disamakan dengan serializer dan Swagger tim backend.
+
+## Menjalankan frontend
+
+Gunakan Node.js 24 LTS dan npm. Dari root repositori jalankan perintah berikut.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Buka [localhost port 3000](http://localhost:3000). Tanpa konfigurasi API, label simulasi muncul di atas halaman. Konten contoh, berita, dan pesan disimpan hanya di browser ini. Jangan gunakan data pribadi asli. Untuk menghubungkan Django, salin .env.example menjadi .env.local di folder frontend dan mulai ulang Vite. Di PowerShell gunakan perintah berikut.
+
+```powershell
+Copy-Item .env.example .env.local
+npm run dev
+```
+
+| Variabel build | Nilai |
+|---|---|
+| VITE_API_URL | Origin Django, misalnya http://localhost:8000 tanpa akhiran /api. Kosong untuk simulasi. |
+| VITE_AUTH_SCHEME | Bearer untuk Simple JWT atau Token untuk DRF TokenAuthentication |
+
+Variabel VITE_* dapat dibaca pengunjung. Jangan memasukkan rahasia. Saat API aktif, kegagalan koneksi menampilkan pesan dan tombol coba lagi. Data contoh tidak digunakan sebagai pengganti respons API.
+
+## Pemeriksaan
+
+```sh
+npm run lint
+npm test
+npm run build
+npm run preview
+```
+
+Dari root, jalankan `docker compose up --build web` untuk menyajikan hasil build dengan nginx di port 3000. Secara default browser menghubungi localhost port 8000. Untuk simulasi Docker, isi VITE_API_URL dengan nilai kosong di .env root. Dockerfile memakai Node 24 saat build, lalu menyalin dist ke nginx dengan fallback SPA. Compose saat ini hanya menjalankan web. Tim backend masih perlu menambahkan db PostgreSQL 17, api, healthcheck, migrasi, volume untuk media dan data, serta dependensi web terhadap api. Perintah uv dan seed belum dapat diuji.
+
+## Alur data dan login
+
+```mermaid
+flowchart TD
+  Browser --> Web["Vite + React di Vercel atau nginx"]
+  Web --> API["Django REST Framework"]
+  API --> DB["PostgreSQL"]
+  API --> Media["Penyimpanan gambar permanen"]
+```
+
+Browser mengirim permintaan langsung ke API. Izinkan origin frontend di CORS Django beserta header Authorization dan Content-Type. Token akses disimpan di sessionStorage sesuai origin API dan dipakai di tab tersebut setelah refresh. Skrip berbahaya melalui XSS dapat membacanya. Hindari HTML mentah, gunakan HTTPS, batasi masa berlaku dan jangan simpan kata sandi di repo. Keluar atau respons 401 dari endpoint pengelolaan menghapus sesi dan mengarahkan ke /masuk. Pengurus harus login ulang. Respons 403 menampilkan penolakan akses. Backend wajib memeriksa hak staf pada setiap permintaan. Akun staf penilaian harus diberikan secara terpisah.
+
+## Kontrak DRF untuk tim backend
+
+Semua rute di bawah berada di bawah /api/. Pemetaan ada di [drf.ts](frontend/src/services/drf.ts) dan [api.ts](frontend/src/services/api.ts). Daftar menerima array atau pagination DRF, kecuali berita publik yang memerlukan count dan results. Setiap objek daftar memakai id. URL media boleh absolut atau relatif terhadap origin API.
+
+| Endpoint | Data yang dibaca atau dikirim |
+|---|---|
+| GET profil/ | nama, nama_singkat, jenis, organisasi_induk, tagline, tentang, sejarah, visi, misi dipisahkan baris baru, alamat, telepon, email, jam_layanan, gambar_utama, angka_penting berupa tiga objek label dan nilai. Opsional kredit_foto, peta_url dan peta_embed. |
+| GET pengurus/ | nama, jabatan, periode, foto, urutan |
+| GET layanan/ dan layanan/{slug}/ | nama, slug, ringkasan, deskripsi, gambar, urutan |
+| GET berita/ dan berita/{slug}/ | judul, slug, ringkasan, isi, gambar_sampul, tanggal_terbit, status. Urutkan terbaru, enam per halaman. Parameter URL web q diteruskan sebagai search. Draf dan berita masa depan wajib disembunyikan server. |
+| GET agenda/ | Filter waktu=akan-datang atau selesai. nama_kegiatan, waktu_mulai ISO dengan zona waktu, tempat, keterangan |
+| GET tautan/ | nama, url, urutan |
+| POST pesan/ | nama, email, subjek, pesan. Sukses 201, validasi 400 berupa daftar pesan per field. |
+| POST auth/token/ | username dan password. Terima access atau token. |
+| GET dan POST kelola/berita/ | Semua berita termasuk draf. FormData berisi judul, ringkasan, isi, tanggal_terbit, status draf atau terbit, gambar_sampul maksimal 4 MiB. |
+| PATCH dan DELETE kelola/berita/{id}/ | PATCH multipart. Gambar lama dipertahankan jika tidak diganti. |
+| GET kelola/pesan/ dan PATCH kelola/pesan/{id}/ | nama, email, subjek, pesan, waktu_kirim, sudah_dibaca. PATCH hanya mengirim sudah_dibaca bernilai true. |
+
+## Publikasi dan data riil
+
+Vercel mendukung build Vite dan aturan SPA proyek ini. Pilih Root Directory **frontend**, gunakan npm ci dan npm run build, hasil dist. Atur VITE_API_URL ke origin HTTPS Django, lalu build ulang. Jangan aktifkan produksi sampai konten, izin, API dan domain siap. Uji refresh /berita/{slug}, kirim pesan, cek inbox, unggah berita, dan periksa kembali dari browser lain.
+
+| Informasi kelompok | Status |
+|---|---|
+| Frontend | Alam Firmansyah, L200240212 |
+| Backend dan kontribusi anggota kedua | Belum dikonfirmasi |
+| Objek | Masjid Raya Al Falah Sragen, Kabupaten Sragen. Jenis AUM dan induk organisasi perlu konfirmasi pengurus. |
+| Penggunaan ulang kode Tugas 1 | Belum dikonfirmasi |
+| URL produksi FE, API, /api/docs/ serta registrar | Belum dikonfirmasi |
+
+| Record DNS | Host | Target |
+|---|---|---|
+| CNAME subdomain frontend | Belum tersedia | Ikuti target dari platform setelah domain dipilih |
+
+| Data | Sumber | Tanggal |
+|---|---|---|
+| Logo Muhammadiyah | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg), K. H. Siradj Dahlan, vektor Hibensis, CC BY-SA 4.0 | 21 Desember 2026 |
+| Profil, statistik, pengurus dan kontak | Belum diverifikasi. Konfirmasi ke sekretariat. | Belum tersedia |
+| Berita, layanan, agenda dan foto | Data lokal dan ilustrasi untuk simulasi. Sumber riil dan nama pemberi izin belum tersedia. | Belum tersedia |
+
+Jangan menerbitkan data contoh sebagai fakta. Cantumkan kredit foto dan tanggal sumber saat konten riil diterima. Lembar izin bertanda tangan dikumpulkan lewat Classroom dan tidak dimasukkan ke GitHub.

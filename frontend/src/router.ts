@@ -1,3 +1,4 @@
+import { matchRoutes } from 'react-router-dom';
 export type MatchedRoute =
   | { name: 'beranda' }
   | { name: 'profil' }
@@ -13,52 +14,49 @@ export type MatchedRoute =
   | { name: 'kelola' }
   | { name: 'not-found'; path: string };
 
-function decodeSlug(value: string) {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return '';
-  }
-}
+const routes = [
+  { path: '/', id: 'beranda' },
+  { path: '/profil', id: 'profil' },
+  { path: '/layanan', id: 'layanan' },
+  { path: '/program', id: 'layanan' },
+  { path: '/layanan/:slug', id: 'layanan-detail' },
+  { path: '/berita', id: 'berita' },
+  { path: '/berita/:slug', id: 'berita-detail' },
+  { path: '/agenda', id: 'agenda' },
+  { path: '/kontak', id: 'kontak' },
+  { path: '/masuk', id: 'masuk' },
+  { path: '/kelola', id: 'kelola' },
+  { path: '/admin', id: 'kelola' },
+  { path: '/galeri', id: 'galeri' },
+  { path: '/fasilitas', id: 'fasilitas' },
+] as const;
 
 export function parseRoute(pathname: string, search: string): MatchedRoute {
-  const cleanPath = (pathname || '/').replace(/\/+$/, '') || '/';
-  const params = new URLSearchParams(search);
-
-  if (cleanPath === '/') return { name: 'beranda' };
-  if (cleanPath === '/profil') return { name: 'profil' };
-  if (cleanPath === '/layanan' || cleanPath === '/program') return { name: 'layanan' };
-  if (cleanPath.startsWith('/layanan/')) {
-    const slug = decodeSlug(cleanPath.slice('/layanan/'.length));
-    if (slug && !slug.includes('/')) {
-      return { name: 'layanan-detail', slug };
-    }
+  const missing = { name: 'not-found', path: pathname } as const;
+  try {
+    decodeURI(pathname);
+  } catch {
+    return missing;
   }
-  if (cleanPath === '/berita') {
-    const rawPage = parseInt(params.get('page') || '1', 10);
-    const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
-    const q = params.get('q') || '';
-    return { name: 'berita', page, q };
-  }
-  if (cleanPath.startsWith('/berita/')) {
-    const slug = decodeSlug(cleanPath.slice('/berita/'.length));
-    if (slug && !slug.includes('/')) {
-      return { name: 'berita-detail', slug };
-    }
-  }
-  if (cleanPath === '/agenda') {
-    const rawWaktu = params.get('waktu');
+  const match = matchRoutes([...routes], pathname)?.[0];
+  if (!match) return missing;
+  const name = match.route.id;
+  const query = new URLSearchParams(search);
+  if (name === 'berita') {
+    const page = Number(query.get('page'));
     return {
-      name: 'agenda',
-      waktu: rawWaktu === 'selesai' ? 'selesai' : 'akan-datang',
+      name,
+      page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+      q: query.get('q') || '',
     };
   }
-  if (cleanPath === '/fasilitas') return { name: 'fasilitas' };
-  if (cleanPath === '/galeri') return { name: 'galeri' };
-  if (cleanPath === '/kontak') return { name: 'kontak' };
-  if (cleanPath === '/masuk') return { name: 'masuk' };
-  if (cleanPath === '/kelola' || cleanPath === '/admin') return { name: 'kelola' };
-
-  return { name: 'not-found', path: cleanPath };
+  if (name === 'agenda')
+    return { name, waktu: query.get('waktu') === 'selesai' ? 'selesai' : 'akan-datang' };
+  if (name === 'layanan-detail' || name === 'berita-detail') {
+    const slug = match.params.slug;
+    return slug && !/[/?#\\]/.test(slug) && slug !== '..' && slug !== '.'
+      ? { name, slug }
+      : missing;
+  }
+  return { name };
 }
-

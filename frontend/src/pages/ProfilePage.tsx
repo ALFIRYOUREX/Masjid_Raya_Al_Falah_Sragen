@@ -28,11 +28,12 @@ export function ProfilePage({ profile, takmir }: ProfilePageProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 space-y-5">
             <p className="text-xs font-semibold tracking-[0.18em] uppercase text-[#B58938]">
-              Tentang &amp; Sejarah · Sejak {profile.establishedYear}
+              Tentang &amp; Sejarah
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0D2F24]">
               Sejarah Berdirinya Masjid
             </h2>
+            {profile.about && <p className="text-stone-700 leading-relaxed">{profile.about}</p>}
             <div className="space-y-4 text-[15px] sm:text-base text-[#3D4641] leading-relaxed">
               {profile.historyParagraphs.map((para, idx) => (
                 <p
@@ -53,13 +54,13 @@ export function ProfilePage({ profile, takmir }: ProfilePageProps) {
             <div className="rounded-lg overflow-hidden border border-[#E4DED2] bg-[#FFFFFF]">
               <div className="aspect-[4/3]">
                 <SmartImage
-                  src={IMAGES.hero}
+                  src={profile.hero ?? IMAGES.hero}
                   alt="Bangunan Masjid Raya Al Falah Sragen"
                   className="w-full h-full object-cover"
                 />
               </div>
               <p className="px-5 py-4 text-xs font-serif italic text-[#5A635E]">
-                Masjid Raya Al Falah Sragen di jalur utama Jl. Raya Sukowati, melayani jamaah dan musafir 24 jam.
+                {profile.address}
               </p>
             </div>
 
@@ -84,7 +85,7 @@ export function ProfilePage({ profile, takmir }: ProfilePageProps) {
           </div>
         </div>
 
-        {/* Linimasa Sejarah */}
+        {profile.timeline.length > 0 && (
         <div className="mt-16 pt-12 border-t border-[#E4DED2]">
           <p className="text-xs font-semibold tracking-[0.18em] uppercase text-[#B58938] mb-6">
             Tonggak Transformasi
@@ -108,6 +109,7 @@ export function ProfilePage({ profile, takmir }: ProfilePageProps) {
             ))}
           </div>
         </div>
+        )}
       </section>
 
       {/* Visi & Misi (Daftar Bernomor) */}

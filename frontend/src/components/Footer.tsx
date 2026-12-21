@@ -94,7 +94,7 @@ export function Footer({ profile, onNavigate }: FooterProps) {
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#D5B166] shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
-                  {profile.address}, {profile.city} {profile.postalCode}
+                  {profile.address} {profile.city} {profile.postalCode}
                 </p>
               </div>
               <div className="flex items-center gap-2.5">
@@ -115,10 +115,11 @@ export function Footer({ profile, onNavigate }: FooterProps) {
         {/* Keterangan Tugas Kuliah & Atribusi Wajib (Tugas 2 TIF1336) */}
         <div className="mt-12 pt-6 border-t border-[#1C4737] space-y-2 text-xs text-[#FBF9F5]/70 leading-relaxed">
           <p>
-            Dikembangkan oleh mahasiswa dalam tugas kuliah Pemrograman Web berbasis Framework (TIF1336) atas persetujuan pengurus Masjid Raya Al Falah Sragen.
+            Website ini dibuat untuk tugas kuliah Pemrograman Web berbasis Framework (TIF1336) Universitas Muhammadiyah Surakarta dan bukan website resmi Masjid Raya Al Falah Sragen.
           </p>
           <p className="text-[#FBF9F5]/55">
-            Atribusi Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, via Wikimedia Commons (lisensi CC BY-SA 4.0). Aset visual ilustrasi digunakan sebagai dokumentasi awal sebelum foto resmi seluruh bagian diunggah melalui dashboard pengurus.
+            Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, via <a className="underline" href="https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg">Wikimedia Commons</a>, lisensi <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+            {profile.credits ? ' Kredit foto: ' + profile.credits : profile.hero === undefined ? ' Ilustrasi simulasi dari aset proyek mahasiswa.' : ''}
           </p>
           <p className="text-[#FBF9F5]/55 pt-1">
             © {new Date().getFullYear()} {profile.name}. Seluruh hak cipta dilindungi.
