@@ -71,7 +71,7 @@ Semua rute di bawah berada di bawah /api/. Pemetaan ada di [drf.ts](frontend/src
 
 ## Publikasi dan data riil
 
-Vercel mendukung build Vite dan aturan SPA proyek ini. Pilih Root Directory **frontend**, gunakan npm ci dan npm run build, hasil dist. Atur VITE_API_URL ke origin HTTPS Django, lalu build ulang. Versi demo di Vercel menggunakan data simulasi. Aktifkan layanan produksi dengan data riil setelah konten, izin, API dan domain siap. Uji refresh /berita/{slug}, kirim pesan, cek inbox, unggah berita, dan periksa kembali dari browser lain.
+Jika Root Directory Vercel berada di root repositori, `vercel.json` menjalankan instalasi dan build di `frontend` serta menyajikan `frontend/dist`. Untuk proyek yang memakai Root Directory `frontend`, konfigurasi `frontend/vercel.json` menghasilkan `dist`. Atur VITE_API_URL ke origin HTTPS Django, lalu build ulang. Versi demo di Vercel menggunakan data simulasi. Aktifkan layanan produksi dengan data riil setelah konten, izin, API dan domain siap. Uji refresh /berita/{slug}, kirim pesan, cek inbox, unggah berita, dan periksa kembali dari browser lain.
 
 | Informasi kelompok | Status |
 |---|---|
