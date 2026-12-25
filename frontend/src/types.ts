@@ -66,6 +66,11 @@ export interface TakmirMember {
   order: number;
 }
 
+export interface ContentSource {
+  label: string;
+  url: string;
+}
+
 export type ProgramCategory =
   | 'Sosial & Kemanusiaan'
   | 'Layanan Musafir'
@@ -74,6 +79,7 @@ export type ProgramCategory =
   | 'Ramadan';
 
 export interface ProgramItem {
+  source?: ContentSource;
   id: string;
   slug: string;
   title: string;
@@ -98,11 +104,12 @@ export type FacilityCategory =
   | 'Lainnya';
 
 export interface FacilityItem {
+  source?: ContentSource;
   id: string;
   name: string;
   category: FacilityCategory;
-  capacity: string;
-  availability: string;
+  capacity?: string;
+  availability?: string;
   description: string;
   highlights: string[];
   image: string;
@@ -118,6 +125,7 @@ export type ArticleCategory =
 export type ArticleStatus = 'terbit' | 'draf';
 
 export interface ArticleItem {
+  source?: ContentSource;
   id: string;
   slug: string;
   title: string;
@@ -133,14 +141,18 @@ export interface ArticleItem {
   status: ArticleStatus;
 }
 
-export type AgendaType = 'Kajian Rutin' | 'Khatib Jumat' | 'Kegiatan Rutin';
+export type AgendaType = 'Kajian Rutin' | 'Khatib Jumat' | 'Kegiatan Rutin' | 'Olahraga' | 'Bazar' | 'Bakti Sosial';
 
 export interface AgendaItem {
+  source?: ContentSource;
   upcoming?: boolean;
   id: string;
   title: string;
   type: AgendaType;
-  speaker: string;
+  speaker?: string;
+  weekdays?: number[];
+  startTime?: string;
+  endDate?: string;
   dateLabel: string;
   isoDate: string;
   time: string;
@@ -157,6 +169,7 @@ export type GalleryCategory =
   | 'Video';
 
 export interface GalleryItem {
+  source?: ContentSource;
   id: string;
   title: string;
   category: GalleryCategory;
@@ -166,6 +179,7 @@ export interface GalleryItem {
   image: string;
   videoDuration?: string;
   videoNote?: string;
+  poster?: boolean;
 }
 
 export type MessageStatus = 'baru' | 'dibaca' | 'selesai';
@@ -222,4 +236,5 @@ export interface ContactFormErrors {
   subject?: string;
   body?: string;
 }
+
 

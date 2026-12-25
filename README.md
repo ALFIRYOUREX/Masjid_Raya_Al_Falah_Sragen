@@ -89,9 +89,11 @@ Jika Root Directory Vercel berada di root repositori, `vercel.json` menjalankan 
 |---|---|---|
 | CNAME subdomain frontend | Belum tersedia | Ikuti target dari platform setelah domain dipilih |
 
-| Data | Sumber | Tanggal |
+## Sumber konten dan dokumentasi
+
+| Data | Sumber | Tanggal akses |
 |---|---|---|
-| Logo profil dan Instagram | [@masjidrayaalfalah_](https://www.instagram.com/masjidrayaalfalah_/) | 25 Desember 2026 |
+| Logo, masjid buka 24 jam, tempat tidur, teh jahe gratis, dan Wi-Fi | [@masjidrayaalfalah_](https://www.instagram.com/masjidrayaalfalah_/) | 25 Desember 2026 |
 | WhatsApp admin | Nomor dari mahasiswa setelah koordinasi dengan admin masjid | 25 Desember 2026 |
 | Fasad · Kompasiana | [Publikasi sumber](https://www.kompasiana.com/miftahalkhadadi1555/646d969b37cb2a75e17b97f2/masjid-raya-alfalah-memberdayakan-umat-dengan-melakukan-pengelolaan-umkm) | 25 Desember 2026 |
 | Ruang salat · Binti Sholikah/Republika | [Publikasi sumber](https://rejogja.republika.co.id/berita/rtf4rs291/terinspirasi-dari-jepang-400-jamaah-pemudik-transit-di-fasilitas-masjid-raya-alfalah) | 25 Desember 2026 |
@@ -99,9 +101,20 @@ Jika Root Directory Vercel berada di root repositori, `vercel.json` menjalankan 
 | Bilik musafir · Mohammad Ayudha/ANTARA via detikTravel | [Publikasi sumber](https://travel.detik.com/fototravel/d-6681830/asyik-masjid-di-sragen-sediakan-tempat-menginap-gratis-bagi-pemudik) | 25 Desember 2026 |
 | Menara dan area parkir · Vivin Andriani, UIN Walisongo | [Publikasi sumber](https://eprints.walisongo.ac.id/id/eprint/21334/1/Skripsi_1801036041_Vivin_Andriani_compressed.pdf#page=84) | 25 Desember 2026 |
 | Profil, statistik, pengurus dan kontak | Belum diverifikasi. Konfirmasi ke sekretariat. | Belum tersedia |
-| Berita, layanan dan agenda | Data lokal dan ilustrasi untuk simulasi. Sumber riil dan nama pemberi izin belum tersedia. | Belum tersedia |
+| Poster, layanan makan, kegiatan Al-Qur’an dan jadwal mingguan | [@alfalah.event bersama akun masjid](https://www.instagram.com/alfalah.event/p/Daw5lMQxkTq/) | 25 Desember 2026 |
+| Kajian malam | [@alfalah.event](https://www.instagram.com/alfalah.event/p/DeGjbq0Rc_g/) | 25 Desember 2026 |
+| Kelas baca Al-Qur’an dewasa dan lansia angkatan 7 | [@alfalah.event](https://www.instagram.com/alfalah.event/p/DeYPBW-J_fL/) | 25 Desember 2026 |
+| Bakti sosial bersama AA Dental Care, 13 Desember | [@aadentalcare.id bersama akun masjid](https://www.instagram.com/aadentalcare.id/p/DgrffM6gVB0/) | 25 Desember 2026 |
+| Pasukan Baik Ramadhan Fest 1448 H | [@ramadhanfest.id](https://www.instagram.com/ramadhanfest.id/p/Dg40tEik2gm/) | 25 Desember 2026 |
+| Bazaar Durian Al-Falah, 19–20 Desember | [@alfalah.event](https://www.instagram.com/alfalah.event/p/Dg_VDUHSNwK/) | 25 Desember 2026 |
+| Al Fajr Run 5K, 26 Desember | [@pdpmsragen](https://www.instagram.com/pdpmsragen/p/DhHxJp0R4l6/) | 25 Desember 2026 |
+| Papan nama masjid, potongan sampul video | [@masjidrayaalfalah_](https://www.instagram.com/masjidrayaalfalah_/reel/DgfabxtzKiP/) | 25 Desember 2026 |
+
+Tim proyek merangkum unggahan untuk [data awal frontend](frontend/src/data/initialData.ts). Tanggal berita mengikuti waktu publikasi unggahan dalam WIB. Kalender menampilkan tanggal acara. Label “Perkiraan” menunjukkan tanggal yang dihitung dari poster mingguan. Konfirmasikan jadwal tersebut melalui [akun kegiatan](https://www.instagram.com/alfalah.event/). Agenda lalu berisi jadwal yang sudah lewat tanpa menyimpulkan acara benar-benar terlaksana.
+
+Konten ini diperbarui secara manual. Saat VITE_API_URL diisi, frontend membaca data dari API. Tim backend dapat merujuk tabel ini untuk menyiapkan data awal dan mencantumkan sumber. Dalam mode lokal, browser menyimpan perubahan baru dengan kunci alfalah_sragen_site_data_v3. Saat pertama kali membaca versi lama, situs mengganti entri contoh pada bagian yang diperbarui dan mempertahankan entri tambahan, pesan, profil, statistik, dan pengurus. Salinan lama tetap tersimpan sampai pengguna mereset data.
 
 Jangan menerbitkan data contoh sebagai fakta. Cantumkan kredit foto dan tanggal sumber saat konten riil diterima. Lembar izin bertanda tangan dikumpulkan lewat Classroom dan tidak dimasukkan ke GitHub.
 
 
-Foto arsip menunjukkan lokasi masjid. Berita simulasi tetap menggunakan data contoh. Foto bilik dipotong untuk menghindari wajah. Logo menggunakan gambar profil Instagram masjid. Pada 25 Desember 2026, Alam Firmansyah mengonfirmasi izin penggunaan foto dan logo untuk proyek ini serta menyetujui publikasi demo di Vercel. Situs ini merupakan tugas kuliah. Simpan bukti izin terpisah dari repositori.
+Foto arsip pada berita dan agenda menunjukkan lokasi masjid. Galeri mencantumkan kredit setiap gambar. Foto bilik dipotong untuk menghindari wajah. Logo menggunakan gambar profil Instagram masjid. Pada 25 Desember 2026, Alam Firmansyah mengonfirmasi izin penggunaan foto dan logo untuk proyek ini serta menyetujui publikasi demo di Vercel. Situs ini merupakan tugas kuliah. Simpan bukti izin terpisah dari repositori.

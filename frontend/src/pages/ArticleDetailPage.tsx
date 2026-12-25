@@ -1,3 +1,4 @@
+import { SourceLink } from '../components/SourceLink';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { ArticleItem } from '../types';
 import { SmartImage } from '../components/SmartImage';
@@ -67,6 +68,13 @@ export function ArticleDetailPage({
           ))}
         </div>
 
+        {article.source && (
+          <div className="mt-8 border-t border-line pt-5">
+            <SourceLink source={article.source} />
+            <p className="mt-2 text-xs text-ink-muted">Foto sampul dari arsip masjid. Kredit foto tersedia di galeri.</p>
+          </div>
+        )}
+
         {/* Berita Lainnya */}
         {relatedArticles.length > 0 && (
           <section className="mt-16 pt-12 border-t border-line">
@@ -118,3 +126,4 @@ export function ArticleDetailPage({
     </article>
   );
 }
+

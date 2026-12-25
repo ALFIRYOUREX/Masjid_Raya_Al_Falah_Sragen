@@ -1,3 +1,4 @@
+import { SourceLink } from '../components/SourceLink';
 import { useState } from 'react';
 import { Check, Clock, Users } from 'lucide-react';
 import { FacilityCategory, FacilityItem } from '../types';
@@ -34,7 +35,7 @@ export function FacilitiesPage({ facilities }: FacilitiesPageProps) {
       <PageHeader
         kicker="Kenyamanan & Aksesibilitas"
         title="Fasilitas Masjid Raya Al Falah Sragen"
-        subtitle="Seluruh fasilitas dirancang bersih, aman, ramah anak maupun lansia, dan siap digunakan oleh jamaah serta musafir sepanjang hari."
+        subtitle="Kenali ruang ibadah, tempat singgah musafir, dan fasilitas yang dapat digunakan saat berkunjung."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-8 py-14 lg:py-20">
@@ -44,7 +45,7 @@ export function FacilitiesPage({ facilities }: FacilitiesPageProps) {
           aria-label="Filter fasilitas masjid"
           className="flex flex-wrap items-center gap-2 pb-8 border-b border-line mb-10"
         >
-          {CATEGORIES.map((category) => {
+          {CATEGORIES.filter(c => c === 'Semua' || facilities.some(item => item.category === c)).map((category) => {
             const active = selectedCategory === category;
             return (
               <button
@@ -93,16 +94,18 @@ export function FacilitiesPage({ facilities }: FacilitiesPageProps) {
                 <h2 className="font-serif text-3xl font-semibold text-heading mt-1.5">
                   {facility.name}
                 </h2>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-xs text-ink-muted">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-link" />
-                    {facility.capacity}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-link" />
-                    {facility.availability}
-                  </span>
-                </div>
+                {(facility.capacity || facility.availability) && (
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-xs text-ink-muted">
+                    {facility.capacity && <span className="inline-flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-link" />
+                      {facility.capacity}
+                    </span>}
+                    {facility.availability && <span className="inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-link" />
+                      {facility.availability}
+                    </span>}
+                  </div>
+                )}
                 <p className="text-sm sm:text-[15px] text-secondary mt-4 leading-relaxed">
                   {facility.description}
                 </p>
@@ -118,6 +121,7 @@ export function FacilitiesPage({ facilities }: FacilitiesPageProps) {
                     </li>
                   ))}
                 </ul>
+                <div className="mt-5"><SourceLink source={facility.source} /></div>
               </div>
             </article>
           ))}
@@ -126,3 +130,4 @@ export function FacilitiesPage({ facilities }: FacilitiesPageProps) {
     </div>
   );
 }
+

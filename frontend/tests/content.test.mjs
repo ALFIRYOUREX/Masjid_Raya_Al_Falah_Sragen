@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import test from 'node:test';
+import { INITIAL_SITE_DATA as site } from '../src/data/initialData.ts';
+import { upgradeLocal } from '../src/data/upgradeLocal.ts';
+import { agendaSchedule } from '../src/utils/agenda.ts';
+
+test('Published local content has a source and a local file for every image', () => {
+  for (const section of ['articles', 'agendas', 'programs', 'facilities', 'gallery']) {
+    const items = site[section];
+    assert.equal(new Set(items.map(item => item.id)).size, items.length);
+    for (const item of items) {
+      assert.equal(new URL(item.source.url).protocol, 'https:');
+      assert.ok(item.source.label);
+      assert.ok(existsSync(new URL('../public' + item.image, import.meta.url)), item.image);
+    }
+  }
+  assert.ok(site.articles.filter(a => a.status === 'terbit').length > 6);
+  for (const items of [site.articles, site.programs]) {
+    assert.equal(new Set(items.map(item => item.slug)).size, items.length);
+  }
+});
+
+test('An announced event leaves upcoming at the WIB start time', () => {
+  const scheduled = time => agendaSchedule(site.agendas, new Date(time));
+  const before = scheduled('2026-12-25T20:59:59Z');
+  assert.equal(before.upcoming[0].id, 'acara-lari');
+  assert.equal(before.past[0].id, 'acara-bazar');
+  const after = scheduled('2026-12-25T21:00:00Z');
+  assert.equal(after.past[0].id, 'acara-lari');
+  assert.ok(!after.upcoming.some(a => a.id === 'acara-lari'));
+  assert.ok(!after.past.some(a => a.weekdays));
+});
+
+test('Weekly estimates use WIB, skip past times and never alter stored rows', () => {
+  const schedule = time => agendaSchedule(site.agendas, new Date(time)).upcoming;
+  const nextNight = time => schedule(time).find(a => a.id === 'rutin-malam').isoDate;
+  assert.equal(nextNight('2026-12-31T19:59:59+07:00'), '2026-12-31');
+  assert.equal(nextNight('2026-12-31T20:00:00+07:00'), '2027-01-04');
+  const next = schedule('2026-12-29T10:00:00+07:00');
+  assert.ok(next.length >= 3);
+  assert.ok(next.every(a => a.weekdays && a.isoDate >= '2026-12-29'));
+  assert.ok(site.agendas.filter(a => a.weekdays).every(a => a.isoDate === ''));
+});
+
+test('Respect explicit remote agenda filters even on the same date', () => {
+  const past = {id: 'one', isoDate: '2026-12-25', upcoming: false};
+  const future = {id: 'two', isoDate: '2026-12-25', upcoming: true};
+  assert.deepEqual(agendaSchedule([past, future], new Date('2026-12-25T08:00Z')),
+    {past: [past], upcoming: [future]});
+});
+
+test('Upgrade of stored v2 samples keeps messages, profile, management and added entries', () => {
+  const old = {profile: {stats: [{value: 'local'}]}, messages: [{id:'sample'}], takmir: [{id:'local'}],
+    articles: [{id:'art-5'}, {id:'art-1234567'}], programs: [{id:'prg-1'}],
+    agendas: [{id:'agd-6'}], facilities: [{id:'fac-7'}], gallery: [{id:'gal-8'}, {id:'gal-1234567'}]};
+  const next = upgradeLocal(old);
+  for (const k of ['messages', 'profile', 'takmir']) assert.deepEqual(next[k], old[k]);
+  for (const k of ['articles', 'programs', 'agendas', 'facilities', 'gallery']) {
+    assert.ok(!next[k].some(x => x.id === old[k][0].id));
+    assert.ok(next[k].some(x => x.id === site[k][0].id));
+  }
+  assert.equal(next.articles[0].id, 'art-1234567');
+  assert.equal(next.gallery[0].id, 'gal-1234567');
+});

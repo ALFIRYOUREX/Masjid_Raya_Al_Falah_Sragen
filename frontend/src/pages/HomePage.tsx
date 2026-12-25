@@ -1,3 +1,4 @@
+import { agendaSchedule } from '../utils/agenda';
 import { wibDay } from '../utils/wib';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Calendar, Clock, MapPin } from 'lucide-react';
@@ -43,11 +44,7 @@ export function HomePage({
   const leadArticle = publishedArticles[0];
   const secondaryArticles = publishedArticles.slice(1, 3);
 
-  const todayIso = wibDay(now);
-  const upcomingAgendas = agendas
-    .filter((a) => a.upcoming ?? (a.isoDate >= todayIso))
-    .sort((a, b) => a.isoDate.localeCompare(b.isoDate))
-    .slice(0, 3);
+  const upcomingAgendas = agendaSchedule(agendas, now).upcoming.slice(0, 3);
 
   return (
     <div>
@@ -390,6 +387,7 @@ export function HomePage({
             </div>
 
             <div className="space-y-4">
+              {!upcomingAgendas.length && <p className="text-sm text-ink-muted">Belum ada jadwal baru.</p>}
               {upcomingAgendas.map((agenda) => (
                 <article
                   key={agenda.id}
@@ -397,20 +395,20 @@ export function HomePage({
                   className="bg-surface border border-line rounded-lg p-5 hover:border-[#B58938] transition-colors cursor-pointer group"
                 >
                   <p className="text-xs font-medium text-accent">
-                    {agenda.type}
+                    {agenda.weekdays ? 'Jadwal rutin · Perkiraan' : agenda.type}
                     <span className="mx-2 text-[#C8C0B1]">·</span>
                     <span className="text-ink-muted">{agenda.dateLabel}</span>
                   </p>
                   <h3 className="font-serif text-xl font-semibold text-heading mt-1.5 leading-snug group-hover:text-link transition-colors">
-                    {agenda.title}
+                    <button type="button" className="text-left cursor-pointer" aria-haspopup="dialog">{agenda.title}</button>
                   </h3>
                   <div className="mt-3 pt-3 border-t border-line-soft flex flex-col gap-1 text-xs text-ink-muted">
-                    <span>
+                    {agenda.speaker && <span>
                       Pemateri:{' '}
                       <strong className="font-medium text-ink">
                         {agenda.speaker}
                       </strong>
-                    </span>
+                    </span>}
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Calendar className="w-3.5 h-3.5 text-link" />
@@ -457,3 +455,4 @@ export function HomePage({
     </div>
   );
 }
+

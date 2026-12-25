@@ -1,3 +1,4 @@
+import { SourceLink } from './SourceLink';
 import { useEffect } from 'react';
 import { Calendar, Clock, MapPin, User, Users, X } from 'lucide-react';
 import { AgendaItem, ArticleItem, ProgramItem } from '../types';
@@ -184,7 +185,7 @@ export function AgendaModal({ agenda, onClose }: AgendaModalProps) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Tutup poster agenda"
+          aria-label="Tutup detail agenda"
           className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-[#0D2F24]/85 text-[#FBF9F5] hover:bg-[#B58938] transition-colors flex items-center justify-center cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -213,13 +214,13 @@ export function AgendaModal({ agenda, onClose }: AgendaModalProps) {
               {agenda.description}
             </p>
             <div className="pt-4 border-t border-line space-y-2.5 text-sm text-ink">
-              <div className="flex items-start gap-2.5">
+              {agenda.speaker && <div className="flex items-start gap-2.5">
                 <User className="w-4 h-4 text-link shrink-0 mt-0.5" />
                 <span>
                   <strong className="font-semibold">Pemateri / Khatib:</strong>{' '}
                   {agenda.speaker}
                 </span>
-              </div>
+              </div>}
               <div className="flex items-center gap-2.5 tabular-nums">
                 <Calendar className="w-4 h-4 text-link shrink-0" />
                 <span>{agenda.dateLabel}</span>
@@ -233,9 +234,16 @@ export function AgendaModal({ agenda, onClose }: AgendaModalProps) {
                 <span>{agenda.location}</span>
               </div>
             </div>
+            {agenda.weekdays && (
+              <p className="text-sm text-ink-muted">
+                Tanggal mengikuti pola jadwal rutin. Konfirmasikan pertemuan pekan ini dengan pengurus.
+              </p>
+            )}
+            <SourceLink source={agenda.source} />
           </div>
         </div>
       </div>
     </div>
   );
 }
+

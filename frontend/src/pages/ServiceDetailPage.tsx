@@ -1,3 +1,4 @@
+import { SourceLink } from '../components/SourceLink';
 import { ArrowLeft, ArrowRight, Clock, MapPin, Users } from 'lucide-react';
 import { ProgramItem } from '../types';
 import { SmartImage } from '../components/SmartImage';
@@ -52,6 +53,7 @@ export function ServiceDetailPage({
             <p className="text-[15px] sm:text-base text-body leading-relaxed">
               {program.fullDescription}
             </p>
+            <SourceLink source={program.source} />
             <div className="pt-4">
               <button
                 type="button"
@@ -132,3 +134,4 @@ export function ServiceDetailPage({
     </article>
   );
 }
+

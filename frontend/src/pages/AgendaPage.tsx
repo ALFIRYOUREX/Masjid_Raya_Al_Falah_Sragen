@@ -1,26 +1,18 @@
-import { useState } from 'react';
+import { agendaSchedule } from '../utils/agenda';
+import { useEffect, useState } from 'react';
 import { Calendar, Clock, MapPin, Search, User } from 'lucide-react';
 import { AgendaItem, AgendaType } from '../types';
 import { PageHeader } from '../components/PageHeader';
 import { SmartImage } from '../components/SmartImage';
 
 interface AgendaPageProps {
-  todayIso: string;
   agendas: AgendaItem[];
   activeWaktu: 'akan-datang' | 'selesai';
   onChangeWaktu: (waktu: 'akan-datang' | 'selesai') => void;
   onOpenAgenda: (agenda: AgendaItem) => void;
 }
 
-const TYPE_TABS: ('Semua' | AgendaType)[] = [
-  'Semua',
-  'Kajian Rutin',
-  'Khatib Jumat',
-  'Kegiatan Rutin',
-];
-
 export function AgendaPage({
-  todayIso,
   agendas,
   activeWaktu,
   onChangeWaktu,
@@ -29,23 +21,31 @@ export function AgendaPage({
   const [selectedType, setSelectedType] = useState<'Semua' | AgendaType>('Semua');
   const [query, setQuery] = useState('');
 
-  const upcoming = agendas
-    .filter((a) => a.upcoming ?? (a.isoDate >= todayIso))
-    .sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const refresh = () => setNow(new Date());
+    const timer = window.setInterval(refresh, 15000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
 
-  const past = agendas
-    .filter((a) => !(a.upcoming ?? (a.isoDate >= todayIso)))
-    .sort((a, b) => b.isoDate.localeCompare(a.isoDate));
-
+  const { upcoming, past } = agendaSchedule(agendas, now);
   const pool = activeWaktu === 'akan-datang' ? upcoming : past;
+  const types = new Set<'Semua' | AgendaType>(['Semua']);
+  for (const item of pool) if (item.type) types.add(item.type);
+
+  useEffect(() => setSelectedType('Semua'), [activeWaktu]);
 
   const filtered = pool.filter((item) => {
-    const matchType = selectedType === 'Semua' || item.type === selectedType;
+    const matchType = !types.has(selectedType) || selectedType === 'Semua' || item.type === selectedType;
     const q = query.trim().toLowerCase();
     const matchQuery =
       !q ||
       item.title.toLowerCase().includes(q) ||
-      item.speaker.toLowerCase().includes(q) ||
+      item.speaker?.toLowerCase().includes(q) ||
       item.location.toLowerCase().includes(q);
     return matchType && matchQuery;
   });
@@ -54,12 +54,12 @@ export function AgendaPage({
     <div>
       <PageHeader
         kicker="Jadwal & Dakwah"
-        title="Agenda Masjid & Jadwal Khatib"
-        subtitle="Dipisahkan antara agenda yang akan datang (diurutkan terdekat) dan kegiatan yang sudah terlaksana (diurutkan terbaru)."
+        title="Agenda Masjid"
+        subtitle="Tanggal kegiatan rutin mengikuti jadwal mingguan. Buka detail agenda untuk memeriksa pengumuman penyelenggara."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-8 py-14 lg:py-20">
-        {/* Pemisah Utama: Akan Datang vs Sudah Terlaksana (sinkron URL ?waktu=...) */}
+        {/* Pemisah Utama: Akan Datang vs Agenda Lalu (sinkron URL ?waktu=...) */}
         <div className="inline-flex max-w-full p-1 bg-recess rounded-lg mb-8">
           <button
             type="button"
@@ -81,14 +81,14 @@ export function AgendaPage({
                 : 'text-secondary hover:text-heading'
             }`}
           >
-            Sudah Terlaksana ({past.length})
+            Agenda Lalu ({past.length})
           </button>
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-8 border-b border-line mb-10">
           <div className="flex flex-wrap items-center gap-2">
-            {TYPE_TABS.map((tab) => {
-              const active = selectedType === tab;
+            {[...types].map((tab) => {
+              const active = (types.has(selectedType) ? selectedType : 'Semua') === tab;
               return (
                 <button
                   key={tab}
@@ -112,7 +112,7 @@ export function AgendaPage({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari tema atau pemateri..."
+              placeholder="Cari kegiatan atau lokasi…"
               aria-label="Cari agenda atau pemateri"
               className="w-full pl-10 pr-4 py-2 text-sm bg-surface border border-line-strong rounded-md text-ink placeholder:text-hint focus:outline-none focus:border-link"
             />
@@ -139,7 +139,7 @@ export function AgendaPage({
                 <div className="relative aspect-[4/3] overflow-hidden bg-[#0D2F24]">
                   <SmartImage
                     src={agenda.image}
-                    alt={`Poster ${agenda.title}`}
+                    alt=""
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0D2F24]/85 via-[#0D2F24]/25 to-transparent" />
@@ -147,8 +147,8 @@ export function AgendaPage({
                     <p className="text-xs font-medium tracking-wider uppercase text-[#D5B166]">
                       {agenda.type} ·{' '}
                       {activeWaktu === 'akan-datang'
-                        ? 'Akan Datang'
-                        : 'Sudah Terlaksana'}
+                        ? (agenda.weekdays ? 'Perkiraan' : 'Akan Datang')
+                        : 'Agenda Lalu'}
                     </p>
                     <p className="text-sm font-semibold mt-0.5 tabular-nums">
                       {agenda.dateLabel}
@@ -158,19 +158,19 @@ export function AgendaPage({
 
                 <div className="p-6 flex flex-col flex-1">
                   <h2 className="font-serif text-2xl font-semibold text-heading leading-snug group-hover:text-link transition-colors">
-                    {agenda.title}
+                    <button type="button" className="cursor-pointer text-left" aria-haspopup="dialog">{agenda.title}</button>
                   </h2>
                   <p className="text-sm text-secondary mt-2.5 leading-relaxed flex-1">
                     {agenda.description}
                   </p>
 
                   <div className="mt-5 pt-4 border-t border-line-soft space-y-2 text-xs text-ink-muted">
-                    <div className="flex items-start gap-2">
+                    {agenda.speaker && <div className="flex items-start gap-2">
                       <User className="w-3.5 h-3.5 text-link shrink-0 mt-0.5" />
                       <span className="font-medium text-ink">
                         {agenda.speaker}
                       </span>
-                    </div>
+                    </div>}
                     <div className="flex items-center gap-2 tabular-nums">
                       <Calendar className="w-3.5 h-3.5 text-link shrink-0" />
                       <span>{agenda.dateLabel}</span>
@@ -183,6 +183,7 @@ export function AgendaPage({
                       <MapPin className="w-3.5 h-3.5 text-link shrink-0 mt-0.5" />
                       <span>{agenda.location}</span>
                     </div>
+                    <p className="mt-4 text-sm font-semibold text-link">Lihat detail{agenda.source ? ' dan sumber' : ''} →</p>
                   </div>
                 </div>
               </article>
@@ -193,3 +194,4 @@ export function AgendaPage({
     </div>
   );
 }
+

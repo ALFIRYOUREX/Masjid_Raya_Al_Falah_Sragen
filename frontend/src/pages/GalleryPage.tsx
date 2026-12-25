@@ -1,3 +1,4 @@
+import { SourceLink } from '../components/SourceLink';
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { GalleryCategory, GalleryItem } from '../types';
@@ -54,7 +55,7 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
       <PageHeader
         kicker="Arsip Visual & Dokumentasi"
         title="Galeri Masjid Raya Al Falah Sragen"
-        subtitle="Koleksi dokumentasi arsitektur bangunan, kenyamanan fasilitas, kegiatan sosial & kajian, kebersamaan pengurus, serta video dokumentasi."
+        subtitle="Foto bangunan dan fasilitas masjid serta poster kegiatan. Pilih gambar untuk melihat ukuran penuh dan sumbernya."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-8 py-14 lg:py-20">
@@ -94,11 +95,15 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
               onClick={() => setActiveIndex(idx)}
               className="group cursor-pointer bg-surface border border-line rounded-lg overflow-hidden hover:border-[#B58938] transition-colors flex flex-col"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-recess">
+              <button
+                type="button"
+                aria-label={`Perbesar ${item.title}`}
+                className="relative aspect-[4/3] overflow-hidden bg-recess cursor-zoom-in"
+              >
                 <SmartImage
                   src={item.image}
                   alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  className={item.poster ? 'w-full h-full object-contain!' : 'w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300'}
                 />
                 {item.mediaType === 'video' && (
                   <div className="absolute inset-0 bg-[#0D2F24]/40 flex flex-col items-center justify-center text-[#FBF9F5]">
@@ -112,7 +117,7 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
                     )}
                   </div>
                 )}
-              </div>
+              </button>
               <figcaption className="p-5 flex-1 flex flex-col">
                 <p className="text-xs text-ink-muted">
                   <span className="text-accent font-medium">{item.category}</span>
@@ -141,23 +146,24 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
           onClick={() => setActiveIndex(null)}
         >
           <div
-            className="relative w-full max-w-4xl bg-[#0D2F24] border border-[#245240] rounded-lg overflow-hidden shadow-2xl"
+            className="relative w-full max-w-4xl max-h-[94dvh] overflow-y-auto bg-[#0D2F24] border border-[#245240] rounded-lg shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className={activeItem.poster ? 'h-14' : ''} />
             <button
               type="button"
               onClick={() => setActiveIndex(null)}
               aria-label="Tutup pratinjau"
-              className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-[#0D2F24]/80 text-[#FBF9F5] hover:bg-[#B58938] transition-colors flex items-center justify-center cursor-pointer"
+              className="absolute top-2 right-3 z-10 w-10 h-10 rounded-full bg-[#0D2F24]/80 text-[#FBF9F5] hover:bg-[#B58938] transition-colors flex items-center justify-center cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="relative aspect-[16/10] bg-[#081A14]">
+            <div className={`relative bg-[#081A14] ${activeItem.poster ? 'h-[min(125vw,59dvh)]' : 'aspect-[16/10] max-h-[65dvh]'}`}>
               <SmartImage
                 src={activeItem.image}
                 alt={activeItem.title}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain!"
               />
               {activeItem.mediaType === 'video' && (
                 <div className="absolute inset-0 bg-[#081A14]/55 flex flex-col items-center justify-center text-center p-6 text-[#FBF9F5]">
@@ -184,7 +190,7 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
                       )
                     }
                     aria-label="Item sebelumnya"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0D2F24]/80 text-[#FBF9F5] hover:bg-[#B58938] transition-colors flex items-center justify-center cursor-pointer"
+                    className={`absolute ${activeItem.poster ? 'left-3 -top-12' : 'left-3 top-1/2 -translate-y-1/2'} w-10 h-10 rounded-full bg-[#0D2F24]/80 text-[#FBF9F5] hover:bg-[#B58938] transition-colors flex items-center justify-center cursor-pointer`}
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -194,7 +200,7 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
                       setActiveIndex((activeIndex + 1) % filtered.length)
                     }
                     aria-label="Item berikutnya"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0D2F24]/80 text-[#FBF9F5] hover:bg-[#B58938] transition-colors flex items-center justify-center cursor-pointer"
+                    className={`absolute ${activeItem.poster ? 'left-16 -top-12' : 'right-3 top-1/2 -translate-y-1/2'} w-10 h-10 rounded-full bg-[#0D2F24]/80 text-[#FBF9F5] hover:bg-[#B58938] transition-colors flex items-center justify-center cursor-pointer`}
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -212,6 +218,14 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
                   {activeItem.title}
                 </h3>
                 <p className="text-sm text-[#FBF9F5]/80 mt-1">{activeItem.caption}</p>
+                <div className="mt-2 flex gap-x-5 gap-y-2 flex-wrap items-center">
+                  <SourceLink source={activeItem.source} inverse />
+                  {activeItem.poster && (
+                    <a className="text-sm underline" href={activeItem.image} target="_blank" rel="noopener noreferrer">
+                      Buka poster ukuran penuh
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -220,3 +234,4 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
     </div>
   );
 }
+

@@ -41,11 +41,16 @@ import { LoginPage } from './pages/LoginPage';
 import { AdminPage } from './pages/AdminPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-const STORAGE_KEY = 'alfalah_sragen_site_data_v2';
+import { upgradeLocal } from './data/upgradeLocal';
+
+const LEGACY_KEY = 'alfalah_sragen_site_data_v2';
+const STORAGE_KEY = 'alfalah_sragen_site_data_v3';
 
 function loadSiteData(): SiteData {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return { ...INITIAL_SITE_DATA, ...JSON.parse(saved) };
+    const raw = localStorage.getItem(LEGACY_KEY);
     if (!raw) return INITIAL_SITE_DATA;
     const oldImages: Record<string, string> = {
       "/src/assets/images/hero_masjid_alfalah_1797695554404.jpg": "/alfalah/fasad.webp",
@@ -68,16 +73,7 @@ function loadSiteData(): SiteData {
       parsed.profile.socials = (parsed.profile.socials ?? defaults.socials).map(item =>
         item.url === 'https://instagram.com' ? defaults.socials.find(s => s.label === 'Instagram') ?? item : item
       );
-      if (parsed.gallery) {
-        parsed.gallery = parsed.gallery.flatMap(item => {
-          if (!/^gal-[1-8]$/.test(item.id) || !Object.values(oldImages).includes(item.image)) return [item];
-          return INITIAL_SITE_DATA.gallery.filter(sample => sample.id === item.id);
-        });
-      }
-      return {
-        ...INITIAL_SITE_DATA,
-        ...parsed,
-      };
+      return upgradeLocal(parsed);
     }
     return INITIAL_SITE_DATA;
   } catch {
@@ -197,7 +193,7 @@ export default function App() {
           route.q
             ? `Cari "${route.q}" (Hal. ${route.page}) — Berita ${base}`
             : `Berita & Kegiatan (Hal. ${route.page}) — ${base}`,
-          'Kabar terbaru, laporan kegiatan sosial, artikel keislaman, dan pengumuman resmi masjid.'
+          'Berita dan pengumuman dari media sosial masjid dan mitra kegiatan.'
         );
         break;
       case 'berita-detail': {
@@ -213,19 +209,19 @@ export default function App() {
       case 'agenda':
         setPageMeta(
           `Agenda Masjid — ${base}`,
-          'Jadwal kajian rutin, khatib Jumat, dan kegiatan yang sudah terlaksana.'
+          'Jadwal rutin, pengumuman kegiatan, dan arsip agenda Masjid Raya Al Falah Sragen.'
         );
         break;
       case 'fasilitas':
         setPageMeta(
           `Fasilitas Masjid — ${base}`,
-          'Ruang salat utama, tempat wudu, toilet bersih, area parkir, sleeping box, dan sudut ramah anak.'
+          'Ruang salat, bilik tidur musafir, Wi-Fi, teh jahe gratis, dan area parkir.'
         );
         break;
       case 'galeri':
         setPageMeta(
           `Galeri Dokumentasi — ${base}`,
-          'Arsip foto bangunan, fasilitas, kegiatan, pengurus, dan video dokumentasi.'
+          'Foto masjid, fasilitas, dan poster jadwal kegiatan beserta sumbernya.'
         );
         break;
       case 'kontak':
@@ -269,6 +265,7 @@ export default function App() {
 
   const handleResetData = () => {
     try {
+      localStorage.removeItem(LEGACY_KEY);
       localStorage.removeItem(STORAGE_KEY);
     } catch {
       setToast('Data gagal direset. Periksa izin penyimpanan browser.');
@@ -405,7 +402,6 @@ export default function App() {
       case 'agenda':
         return (
           <AgendaPage
-            todayIso={today}
             agendas={data.agendas}
             activeWaktu={route.waktu}
             onChangeWaktu={handleAgendaWaktuChange}
@@ -489,3 +485,4 @@ export default function App() {
     </div>
   );
 }
+

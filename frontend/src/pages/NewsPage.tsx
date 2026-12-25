@@ -74,15 +74,15 @@ export function NewsPage({
     <div>
       <PageHeader
         kicker="Publikasi & Dokumentasi"
-        title="Berita, Artikel & Pengumuman Resmi"
-        subtitle="Menampilkan 6 berita terbit per halaman lengkap dengan pencarian kata kunci dan navigasi halaman yang tersinkron di URL."
+        title="Berita dan Pengumuman"
+        subtitle="Temukan kabar kegiatan masjid, jadwal acara, dan pengumuman dari panitia."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-8 py-14 lg:py-20">
         {/* Filter Kategori & Pencarian URL */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-8 border-b border-line mb-10">
           <div className="flex flex-wrap items-center gap-2">
-            {serverCount === undefined && CATEGORIES.map((category) => {
+            {serverCount === undefined && CATEGORIES.filter(c => c === 'Semua' || published.some(item => item.category === c)).map((category) => {
               const active = selectedCategory === category;
               return (
                 <button
@@ -256,3 +256,4 @@ export function NewsPage({
     </div>
   );
 }
+

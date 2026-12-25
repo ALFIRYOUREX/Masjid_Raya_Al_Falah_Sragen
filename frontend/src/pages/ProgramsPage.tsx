@@ -34,7 +34,7 @@ export function ProgramsPage({ programs, onNavigate }: ProgramsPageProps) {
       <PageHeader
         kicker="Layanan & Program Umat"
         title="Program Unggulan untuk Jamaah & Masyarakat"
-        subtitle="Pilih kartu layanan untuk membuka halaman detail jadwal, lokasi, penerima manfaat, dan informasi operasional lengkap."
+        subtitle="Lihat jadwal makan siang, tempat singgah musafir, kelas Al-Qur’an, dan kajian mingguan."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-8 py-14 lg:py-20">
@@ -43,7 +43,7 @@ export function ProgramsPage({ programs, onNavigate }: ProgramsPageProps) {
           aria-label="Filter kategori layanan"
           className="flex flex-wrap items-center gap-2 pb-8 border-b border-line mb-10"
         >
-          {CATEGORIES.map((category) => {
+          {CATEGORIES.filter(c => c === 'Semua' || programs.some(item => item.category === c)).map((category) => {
             const active = selectedCategory === category;
             return (
               <button
@@ -131,3 +131,4 @@ export function ProgramsPage({ programs, onNavigate }: ProgramsPageProps) {
     </div>
   );
 }
+
