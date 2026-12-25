@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/webp" href="/alfalah/logo.webp" />
+    <script>
+      // Apply the preferred palette before the first paint, including on deep links.
+      (() => {
+        let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        try {
+          const saved = localStorage.getItem('alfalah-theme');
+          if (saved === 'dark' || saved === 'light') theme = saved;
+        } catch { /* Storage is optional. */ }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <title>Masjid Raya Al Falah Sragen — Melayani, Membahagiakan, Mencerahkan</title>
     <meta
       name="description"
@@ -23,7 +34,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#FBF9F5] text-[#1E2421] antialiased selection:bg-[#14533C] selection:text-[#FBF9F5]">
+  <body class="bg-canvas text-ink antialiased selection:bg-[#14533C] selection:text-[#FBF9F5]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

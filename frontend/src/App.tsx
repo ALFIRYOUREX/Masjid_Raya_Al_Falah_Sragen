@@ -458,8 +458,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#1E2421]">
-      {!HAS_REMOTE_API && <p className="bg-amber-100 text-amber-950 text-center text-sm px-4 py-2">Mode simulasi · Data contoh untuk tugas kuliah. Foto arsip masjid hanya sebagai ilustrasi. Gunakan data uji saja.</p>}
+    <div className="min-h-screen flex flex-col bg-canvas text-ink">
       <Navbar
         currentPath={locationState.pathname}
         session={session}

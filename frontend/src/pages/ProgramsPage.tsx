@@ -41,7 +41,7 @@ export function ProgramsPage({ programs, onNavigate }: ProgramsPageProps) {
         <div
           role="tablist"
           aria-label="Filter kategori layanan"
-          className="flex flex-wrap items-center gap-2 pb-8 border-b border-[#E4DED2] mb-10"
+          className="flex flex-wrap items-center gap-2 pb-8 border-b border-line mb-10"
         >
           {CATEGORIES.map((category) => {
             const active = selectedCategory === category;
@@ -54,8 +54,8 @@ export function ProgramsPage({ programs, onNavigate }: ProgramsPageProps) {
                 onClick={() => setSelectedCategory(category)}
                 className={`px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#0D2F24] text-[#FBF9F5]'
-                    : 'bg-[#F3EFE6] text-[#4A544E] hover:bg-[#E8E2D6] hover:text-[#0D2F24]'
+                    ? 'bg-action text-[#FBF9F5]'
+                    : 'bg-surface-muted text-secondary hover:bg-recess hover:text-heading'
                 }`}
               >
                 {category}
@@ -65,11 +65,11 @@ export function ProgramsPage({ programs, onNavigate }: ProgramsPageProps) {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-12 text-center">
-            <p className="font-serif text-2xl text-[#0D2F24]">
+          <div className="bg-surface border border-line rounded-lg p-12 text-center">
+            <p className="font-serif text-2xl text-heading">
               Belum ada layanan pada kategori ini
             </p>
-            <p className="text-sm text-[#5A635E] mt-2">
+            <p className="text-sm text-ink-muted mt-2">
               Pilih kategori lain atau tambahkan layanan baru melalui halaman Kelola.
             </p>
           </div>
@@ -83,9 +83,9 @@ export function ProgramsPage({ programs, onNavigate }: ProgramsPageProps) {
                   e.preventDefault();
                   onNavigate(`/layanan/${program.slug}`);
                 }}
-                className="group bg-[#FFFFFF] border border-[#E4DED2] rounded-lg overflow-hidden flex flex-col hover:border-[#B58938] transition-colors"
+                className="group bg-surface border border-line rounded-lg overflow-hidden flex flex-col hover:border-[#B58938] transition-colors"
               >
-                <div className="aspect-[4/3] overflow-hidden bg-[#EAE4D8]">
+                <div className="aspect-[4/3] overflow-hidden bg-recess">
                   <SmartImage
                     src={program.image}
                     alt={program.title}
@@ -93,32 +93,32 @@ export function ProgramsPage({ programs, onNavigate }: ProgramsPageProps) {
                   />
                 </div>
                 <div className="p-6 flex flex-col flex-1">
-                  <p className="text-xs text-[#B58938] font-medium">
+                  <p className="text-xs text-accent font-medium">
                     {program.category}
                   </p>
-                  <h2 className="font-serif text-2xl font-semibold text-[#0D2F24] mt-1.5 leading-snug group-hover:text-[#14533C] transition-colors">
+                  <h2 className="font-serif text-2xl font-semibold text-heading mt-1.5 leading-snug group-hover:text-link transition-colors">
                     {program.title}
                   </h2>
-                  <p className="text-sm text-[#4A544E] mt-2.5 leading-relaxed flex-1">
+                  <p className="text-sm text-secondary mt-2.5 leading-relaxed flex-1">
                     {program.shortDescription}
                   </p>
 
-                  <div className="mt-5 pt-4 border-t border-[#EFEAE0] space-y-1.5 text-xs text-[#5A635E]">
+                  <div className="mt-5 pt-4 border-t border-line-soft space-y-1.5 text-xs text-ink-muted">
                     <div className="flex items-start gap-2">
-                      <Clock className="w-3.5 h-3.5 text-[#14533C] shrink-0 mt-0.5" />
+                      <Clock className="w-3.5 h-3.5 text-link shrink-0 mt-0.5" />
                       <span>{program.schedule}</span>
                     </div>
                     <div className="flex items-start gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-[#14533C] shrink-0 mt-0.5" />
+                      <MapPin className="w-3.5 h-3.5 text-link shrink-0 mt-0.5" />
                       <span>{program.location}</span>
                     </div>
                     <div className="flex items-start gap-2">
-                      <Users className="w-3.5 h-3.5 text-[#14533C] shrink-0 mt-0.5" />
+                      <Users className="w-3.5 h-3.5 text-link shrink-0 mt-0.5" />
                       <span>{program.beneficiaries}</span>
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-3 flex items-center justify-between text-xs font-semibold text-[#14533C]">
+                  <div className="mt-5 pt-3 flex items-center justify-between text-xs font-semibold text-link">
                     <span>Buka Detail Layanan</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>

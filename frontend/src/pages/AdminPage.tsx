@@ -375,7 +375,7 @@ export function AdminPage({
   ];
 
   return (
-    <div className="min-h-[80vh] bg-[#F3EFE6]">
+    <div className="min-h-[80vh] bg-surface-muted">
       <div className="bg-[#0D2F24] text-[#FBF9F5] border-b border-[#1C4737]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
@@ -393,7 +393,7 @@ export function AdminPage({
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[#FBF9F5]/30 text-xs font-semibold text-[#FBF9F5] hover:bg-[#FBF9F5]/10 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[#FBF9F5]/30 text-xs font-semibold text-[#FBF9F5] hover:bg-surface/10 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Beranda
@@ -445,7 +445,7 @@ export function AdminPage({
         <div
           role="tablist"
           aria-label="Menu dashboard kelola"
-          className="flex flex-wrap items-center gap-2 pb-6 border-b border-[#D8D1C4] mb-8"
+          className="flex flex-wrap items-center gap-2 pb-6 border-b border-line-strong mb-8"
         >
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
@@ -461,8 +461,8 @@ export function AdminPage({
                 }}
                 className={`px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#0D2F24] text-[#FBF9F5]'
-                    : 'bg-[#FFFFFF] border border-[#E4DED2] text-[#4A544E] hover:text-[#0D2F24]'
+                    ? 'bg-action text-[#FBF9F5]'
+                    : 'bg-surface border border-line text-secondary hover:text-heading'
                 }`}
               >
                 {tab.label}
@@ -484,12 +484,12 @@ export function AdminPage({
                 key={stat.label}
                 type="button"
                 onClick={() => setActiveTab(stat.tab)}
-                className="bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6 text-left hover:border-[#B58938] transition-colors cursor-pointer"
+                className="bg-surface border border-line rounded-lg p-6 text-left hover:border-[#B58938] transition-colors cursor-pointer"
               >
-                <p className="font-serif text-4xl font-semibold text-[#0D2F24] tabular-nums">
+                <p className="font-serif text-4xl font-semibold text-heading tabular-nums">
                   {stat.count}
                 </p>
-                <p className="text-sm font-medium text-[#5A635E] mt-1">{stat.label}</p>
+                <p className="text-sm font-medium text-ink-muted mt-1">{stat.label}</p>
               </button>
             ))}
           </div>
@@ -500,17 +500,17 @@ export function AdminPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <form
               onSubmit={handleSubmitArticle}
-              className="lg:col-span-5 bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6 space-y-4"
+              className="lg:col-span-5 bg-surface border border-line rounded-lg p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-2xl font-semibold text-[#0D2F24]">
+                <h2 className="font-serif text-2xl font-semibold text-heading">
                   {editingArticleId ? 'Ubah Berita' : 'Tambah Berita Baru'}
                 </h2>
                 {editingArticleId && (
                   <button
                     type="button"
                     onClick={resetArticleForm}
-                    className="text-xs font-semibold text-[#5A635E] hover:text-[#0D2F24] cursor-pointer"
+                    className="text-xs font-semibold text-ink-muted hover:text-heading cursor-pointer"
                   >
                     Batal Edit
                   </button>
@@ -518,26 +518,26 @@ export function AdminPage({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Judul Berita
                 </label>
                 <input
                   value={newsTitle}
                   onChange={(e) => setNewsTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   placeholder="Judul berita atau artikel"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Kategori
                   </label>
                   <select
                     value={newsCategory}
                     onChange={(e) => setNewsCategory(e.target.value as ArticleCategory)}
-                    className="w-full px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   >
                     <option>Berita Terbaru</option>
                     <option>Kegiatan Sosial</option>
@@ -547,13 +547,13 @@ export function AdminPage({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Status Terbit
                   </label>
                   <select
                     value={newsStatus}
                     onChange={(e) => setNewsStatus(e.target.value as ArticleStatus)}
-                    className="w-full px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   >
                     <option value="terbit">Terbit (Tampil Publik)</option>
                     <option value="draf">Draf (Disembunyikan)</option>
@@ -562,11 +562,11 @@ export function AdminPage({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Unggah Gambar Sampul (Maks. 4 MB)
                 </label>
                 <div className="flex items-center gap-3">
-                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md border border-[#14533C] text-xs font-semibold text-[#14533C] hover:bg-[#F3EFE6] transition-colors cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md border border-link text-xs font-semibold text-link hover:bg-surface-muted transition-colors cursor-pointer">
                     <ImagePlus className="w-4 h-4" />
                     Pilih File Gambar
                     <input
@@ -586,7 +586,7 @@ export function AdminPage({
                       setNewsImage(e.target.value);
                     }}
                     aria-label="Pilih foto bawaan"
-                    className="flex-1 px-2.5 py-2 text-xs bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="flex-1 px-2.5 py-2 text-xs bg-canvas border border-line-strong rounded-md"
                   >
                     <option value="">Atau pakai foto bawaan...</option>
                     {IMAGE_CHOICES.map((img) => (
@@ -598,9 +598,9 @@ export function AdminPage({
                 </div>
                 {processingImage && <p role="status">Memproses gambar…</p>}
                 {uploadError && (
-                  <p className="text-xs text-[#8F2A2A] mt-1.5">{uploadError}</p>
+                  <p className="text-xs text-danger mt-1.5">{uploadError}</p>
                 )}
-                <div className="mt-2.5 aspect-[16/9] rounded-md overflow-hidden border border-[#E4DED2] bg-[#EAE4D8]">
+                <div className="mt-2.5 aspect-[16/9] rounded-md overflow-hidden border border-line bg-recess">
                   <img
                     src={newsImage}
                     alt="Pratinjau sampul berita"
@@ -611,38 +611,38 @@ export function AdminPage({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Penulis
                 </label>
                 <input
                   value={newsAuthor}
                   onChange={(e) => setNewsAuthor(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Ringkasan
                 </label>
                 <textarea
                   rows={2}
                   value={newsSummary}
                   onChange={(e) => setNewsSummary(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   placeholder="Ringkasan singkat satu kalimat..."
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Isi Lengkap Berita (pisahkan paragraf dengan baris kosong)
                 </label>
                 <textarea
                   rows={4}
                   value={newsContent}
                   onChange={(e) => setNewsContent(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   placeholder="Isi artikel lengkap..."
                 />
               </div>
@@ -650,7 +650,7 @@ export function AdminPage({
               <button
                 type="submit"
                 disabled={processingImage || !!uploadError}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md bg-[#0D2F24] text-[#FBF9F5] text-sm font-semibold hover:bg-[#14533C] transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md bg-action text-[#FBF9F5] text-sm font-semibold hover:bg-action-hover transition-colors cursor-pointer"
               >
                 {editingArticleId ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 {editingArticleId ? 'Simpan Perubahan Berita' : 'Simpan Berita'}
@@ -658,25 +658,25 @@ export function AdminPage({
             </form>
 
             {/* Tabel Berita (termasuk Draf) */}
-            <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E4DED2] rounded-lg overflow-hidden">
-              <div className="px-6 py-5 border-b border-[#E4DED2]">
-                <h2 className="font-serif text-2xl font-semibold text-[#0D2F24]">
+            <div className="lg:col-span-7 bg-surface border border-line rounded-lg overflow-hidden">
+              <div className="px-6 py-5 border-b border-line">
+                <h2 className="font-serif text-2xl font-semibold text-heading">
                   Tabel Berita ({data.articles.length})
                 </h2>
-                <p className="text-xs text-[#5A635E] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Berita berstatus Draf hanya tampil di sini dan menghasilkan 404 jika dibuka di halaman publik.
                 </p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-[#FBF9F5] border-b border-[#E4DED2] text-xs font-semibold text-[#5A635E]">
+                  <thead className="bg-canvas border-b border-line text-xs font-semibold text-ink-muted">
                     <tr>
                       <th className="px-5 py-3">Judul &amp; Tanggal</th>
                       <th className="px-4 py-3">Status</th>
                       <th className="px-5 py-3 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-line-soft">
                     {data.articles.map((item) => {
                       const delKey = `art-${item.id}`;
                       return (
@@ -687,13 +687,13 @@ export function AdminPage({
                                 src={item.image}
                                 alt={item.title}
                                 referrerPolicy="no-referrer"
-                                className="w-14 h-10 object-cover rounded border border-[#E4DED2] shrink-0 hidden sm:block"
+                                className="w-14 h-10 object-cover rounded border border-line shrink-0 hidden sm:block"
                               />
                               <div>
-                                <p className="font-semibold text-[#0D2F24] leading-snug">
+                                <p className="font-semibold text-heading leading-snug">
                                   {item.title}
                                 </p>
-                                <p className="text-xs text-[#5A635E] mt-1">
+                                <p className="text-xs text-ink-muted mt-1">
                                   {item.category} · {item.date} · /{item.slug}
                                 </p>
                               </div>
@@ -703,8 +703,8 @@ export function AdminPage({
                             <span
                               className={
                                 item.status === 'terbit'
-                                  ? 'text-[#14533C]'
-                                  : 'text-[#8A641E]'
+                                  ? 'text-link'
+                                  : 'text-accent'
                               }
                             >
                               {item.status === 'terbit' ? 'Terbit' : 'Draf'}
@@ -732,7 +732,7 @@ export function AdminPage({
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteKey(null)}
-                                  className="px-2.5 py-1 text-xs border border-[#D8D1C4] rounded cursor-pointer"
+                                  className="px-2.5 py-1 text-xs border border-line-strong rounded cursor-pointer"
                                 >
                                   Batal
                                 </button>
@@ -743,7 +743,7 @@ export function AdminPage({
                                   type="button"
                                   onClick={() => handleEditArticle(item)}
                                   aria-label={`Ubah ${item.title}`}
-                                  className="p-2 text-[#5A635E] hover:text-[#14533C] cursor-pointer"
+                                  className="p-2 text-ink-muted hover:text-link cursor-pointer"
                                 >
                                   <Edit3 className="w-4 h-4" />
                                 </button>
@@ -751,7 +751,7 @@ export function AdminPage({
                                   type="button"
                                   onClick={() => setConfirmDeleteKey(delKey)}
                                   aria-label={`Hapus ${item.title}`}
-                                  className="p-2 text-[#5A635E] hover:text-[#8F2A2A] cursor-pointer"
+                                  className="p-2 text-ink-muted hover:text-danger cursor-pointer"
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>
@@ -770,43 +770,43 @@ export function AdminPage({
 
         {/* Pesan Masuk (dengan penanda belum dibaca & tombol tandai sudah dibaca) */}
         {activeTab === 'pesan' && (
-          <div className="bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6 sm:p-8">
-            <h2 className="font-serif text-2xl font-semibold text-[#0D2F24] mb-5">
+          <div className="bg-surface border border-line rounded-lg p-6 sm:p-8">
+            <h2 className="font-serif text-2xl font-semibold text-heading mb-5">
               Daftar Pesan Masuk ({data.messages.length})
             </h2>
             {data.messages.length === 0 ? (
-              <p className="text-sm text-[#5A635E] py-8 text-center">
+              <p className="text-sm text-ink-muted py-8 text-center">
                 Belum ada pesan masuk. Kirim pesan melalui halaman /kontak.
               </p>
             ) : (
-              <div className="divide-y divide-[#EFEAE0]">
+              <div className="divide-y divide-line-soft">
                 {data.messages.map((msg) => {
                   const delKey = `msg-${msg.id}`;
                   return (
                     <article
                       key={msg.id}
                       className={`py-5 px-4 -mx-4 rounded-md space-y-2.5 ${
-                        !msg.isRead ? 'bg-[#FBF9F5]' : ''
+                        !msg.isRead ? 'bg-canvas' : ''
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                          <p className="text-sm font-semibold text-[#0D2F24]">
+                          <p className="text-sm font-semibold text-heading">
                             {msg.subject}
                           </p>
-                          <p className="text-xs text-[#5A635E] mt-0.5">
+                          <p className="text-xs text-ink-muted mt-0.5">
                             {msg.name} · {msg.email} · {msg.createdAt}
                           </p>
                         </div>
                         <span
                           className={`text-xs font-semibold ${
-                            !msg.isRead ? 'text-[#8F2A2A]' : 'text-[#14533C]'
+                            !msg.isRead ? 'text-danger' : 'text-link'
                           }`}
                         >
                           {!msg.isRead ? 'Belum Dibaca' : 'Sudah Dibaca'}
                         </span>
                       </div>
-                      <p className="text-sm text-[#3D4641] leading-relaxed">
+                      <p className="text-sm text-body leading-relaxed">
                         {msg.body}
                       </p>
                       <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -838,7 +838,7 @@ export function AdminPage({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteKey(null)}
-                              className="px-2.5 py-1 text-xs border border-[#D8D1C4] rounded cursor-pointer"
+                              className="px-2.5 py-1 text-xs border border-line-strong rounded cursor-pointer"
                             >
                               Batal
                             </button>
@@ -847,7 +847,7 @@ export function AdminPage({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteKey(delKey)}
-                            className="px-3 py-1.5 text-xs font-medium rounded text-[#8F2A2A] hover:bg-[#FBF2F2] cursor-pointer"
+                            className="px-3 py-1.5 text-xs font-medium rounded text-danger hover:bg-danger-soft cursor-pointer"
                           >
                             Hapus
                           </button>
@@ -866,27 +866,27 @@ export function AdminPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <form
               onSubmit={handleAddAgenda}
-              className="lg:col-span-5 bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6 space-y-4"
+              className="lg:col-span-5 bg-surface border border-line rounded-lg p-6 space-y-4"
             >
-              <h2 className="font-serif text-2xl font-semibold text-[#0D2F24]">
+              <h2 className="font-serif text-2xl font-semibold text-heading">
                 Tambah Agenda Masjid
               </h2>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Judul Agenda</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Judul Agenda</label>
                 <input
                   value={agendaTitle}
                   onChange={(e) => setAgendaTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   placeholder="Contoh: Kajian Tafsir Juz Amma"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">Jenis</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Jenis</label>
                   <select
                     value={agendaType}
                     onChange={(e) => setAgendaType(e.target.value as AgendaType)}
-                    className="w-full px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   >
                     <option>Kajian Rutin</option>
                     <option>Khatib Jumat</option>
@@ -894,11 +894,11 @@ export function AdminPage({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">Poster</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Poster</label>
                   <select
                     value={agendaImage}
                     onChange={(e) => setAgendaImage(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   >
                     {IMAGE_CHOICES.map((img) => (
                       <option key={img.label} value={img.value}>
@@ -909,77 +909,77 @@ export function AdminPage({
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Pemateri / Khatib</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Pemateri / Khatib</label>
                 <input
                   value={agendaSpeaker}
                   onChange={(e) => setAgendaSpeaker(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">Label Tanggal</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Label Tanggal</label>
                   <input
                     value={agendaDateLabel}
                     onChange={(e) => setAgendaDateLabel(e.target.value)}
                     placeholder="Senin, 28 Des 2026"
-                    className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">Tanggal Sistem</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Tanggal Sistem</label>
                   <input
                     type="date"
                     value={agendaIsoDate}
                     onChange={(e) => setAgendaIsoDate(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">Waktu</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Waktu</label>
                   <input
                     value={agendaTime}
                     onChange={(e) => setAgendaTime(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">Lokasi</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Lokasi</label>
                   <input
                     value={agendaLocation}
                     onChange={(e) => setAgendaLocation(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   />
                 </div>
               </div>
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md bg-[#0D2F24] text-[#FBF9F5] text-sm font-semibold hover:bg-[#14533C] transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md bg-action text-[#FBF9F5] text-sm font-semibold hover:bg-action-hover transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Simpan Agenda
               </button>
             </form>
 
-            <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6">
-              <h2 className="font-serif text-2xl font-semibold text-[#0D2F24] mb-4">
+            <div className="lg:col-span-7 bg-surface border border-line rounded-lg p-6">
+              <h2 className="font-serif text-2xl font-semibold text-heading mb-4">
                 Daftar Agenda ({data.agendas.length})
               </h2>
-              <div className="divide-y divide-[#EFEAE0]">
+              <div className="divide-y divide-line-soft">
                 {data.agendas.map((item) => {
                   const delKey = `agd-${item.id}`;
                   return (
                     <div key={item.id} className="py-4 flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-xs text-[#5A635E]">
+                        <p className="text-xs text-ink-muted">
                           {item.type} · {item.dateLabel} · {item.time}
                         </p>
-                        <p className="font-semibold text-sm text-[#0D2F24] mt-0.5">
+                        <p className="font-semibold text-sm text-heading mt-0.5">
                           {item.title}
                         </p>
-                        <p className="text-xs text-[#5A635E] mt-0.5">{item.speaker}</p>
+                        <p className="text-xs text-ink-muted mt-0.5">{item.speaker}</p>
                       </div>
                       {confirmDeleteKey === delKey ? (
                         <div className="flex items-center gap-2 shrink-0">
@@ -1000,7 +1000,7 @@ export function AdminPage({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteKey(null)}
-                            className="px-2.5 py-1 text-xs border border-[#D8D1C4] rounded cursor-pointer"
+                            className="px-2.5 py-1 text-xs border border-line-strong rounded cursor-pointer"
                           >
                             Batal
                           </button>
@@ -1010,7 +1010,7 @@ export function AdminPage({
                           type="button"
                           onClick={() => setConfirmDeleteKey(delKey)}
                           aria-label={`Hapus ${item.title}`}
-                          className="p-2 text-[#5A635E] hover:text-[#8F2A2A] transition-colors shrink-0 cursor-pointer"
+                          className="p-2 text-ink-muted hover:text-danger transition-colors shrink-0 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1028,26 +1028,26 @@ export function AdminPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <form
               onSubmit={handleAddProgram}
-              className="lg:col-span-5 bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6 space-y-4"
+              className="lg:col-span-5 bg-surface border border-line rounded-lg p-6 space-y-4"
             >
-              <h2 className="font-serif text-2xl font-semibold text-[#0D2F24]">
+              <h2 className="font-serif text-2xl font-semibold text-heading">
                 Tambah Layanan / Program
               </h2>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Nama Layanan</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Nama Layanan</label>
                 <input
                   value={progTitle}
                   onChange={(e) => setProgTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">Kategori</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Kategori</label>
                   <select
                     value={progCategory}
                     onChange={(e) => setProgCategory(e.target.value as ProgramCategory)}
-                    className="w-full px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   >
                     <option>Sosial &amp; Kemanusiaan</option>
                     <option>Layanan Musafir</option>
@@ -1057,11 +1057,11 @@ export function AdminPage({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">Foto</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Foto</label>
                   <select
                     value={progImage}
                     onChange={(e) => setProgImage(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   >
                     {IMAGE_CHOICES.map((img) => (
                       <option key={img.label} value={img.value}>
@@ -1072,53 +1072,53 @@ export function AdminPage({
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Jadwal</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Jadwal</label>
                 <input
                   value={progSchedule}
                   onChange={(e) => setProgSchedule(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Lokasi</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Lokasi</label>
                 <input
                   value={progLocation}
                   onChange={(e) => setProgLocation(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Deskripsi</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Deskripsi</label>
                 <textarea
                   rows={3}
                   value={progDesc}
                   onChange={(e) => setProgDesc(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md bg-[#0D2F24] text-[#FBF9F5] text-sm font-semibold hover:bg-[#14533C] transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md bg-action text-[#FBF9F5] text-sm font-semibold hover:bg-action-hover transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Simpan Layanan
               </button>
             </form>
 
-            <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6">
-              <h2 className="font-serif text-2xl font-semibold text-[#0D2F24] mb-4">
+            <div className="lg:col-span-7 bg-surface border border-line rounded-lg p-6">
+              <h2 className="font-serif text-2xl font-semibold text-heading mb-4">
                 Daftar Layanan ({data.programs.length})
               </h2>
-              <div className="divide-y divide-[#EFEAE0]">
+              <div className="divide-y divide-line-soft">
                 {data.programs.map((item) => {
                   const delKey = `prg-${item.id}`;
                   return (
                     <div key={item.id} className="py-4 flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-xs text-[#5A635E]">
+                        <p className="text-xs text-ink-muted">
                           {item.category} · /layanan/{item.slug}
                         </p>
-                        <p className="font-semibold text-sm text-[#0D2F24] mt-0.5">
+                        <p className="font-semibold text-sm text-heading mt-0.5">
                           {item.title}
                         </p>
                       </div>
@@ -1141,7 +1141,7 @@ export function AdminPage({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteKey(null)}
-                            className="px-2.5 py-1 text-xs border border-[#D8D1C4] rounded cursor-pointer"
+                            className="px-2.5 py-1 text-xs border border-line-strong rounded cursor-pointer"
                           >
                             Batal
                           </button>
@@ -1151,7 +1151,7 @@ export function AdminPage({
                           type="button"
                           onClick={() => setConfirmDeleteKey(delKey)}
                           aria-label={`Hapus ${item.title}`}
-                          className="p-2 text-[#5A635E] hover:text-[#8F2A2A] transition-colors shrink-0 cursor-pointer"
+                          className="p-2 text-ink-muted hover:text-danger transition-colors shrink-0 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1169,26 +1169,26 @@ export function AdminPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <form
               onSubmit={handleAddGallery}
-              className="lg:col-span-5 bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6 space-y-4"
+              className="lg:col-span-5 bg-surface border border-line rounded-lg p-6 space-y-4"
             >
-              <h2 className="font-serif text-2xl font-semibold text-[#0D2F24]">
+              <h2 className="font-serif text-2xl font-semibold text-heading">
                 Tambah Item Galeri
               </h2>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Judul Dokumentasi</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Judul Dokumentasi</label>
                 <input
                   value={galTitle}
                   onChange={(e) => setGalTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">Kategori</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Kategori</label>
                   <select
                     value={galCategory}
                     onChange={(e) => setGalCategory(e.target.value as GalleryCategory)}
-                    className="w-full px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   >
                     <option>Bangunan</option>
                     <option>Fasilitas</option>
@@ -1198,11 +1198,11 @@ export function AdminPage({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1E2421] mb-1">Pilihan Foto</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Pilihan Foto</label>
                   <select
                     value={galImage}
                     onChange={(e) => setGalImage(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                    className="w-full px-3 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                   >
                     {IMAGE_CHOICES.map((img) => (
                       <option key={img.label} value={img.value}>
@@ -1213,28 +1213,28 @@ export function AdminPage({
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Keterangan</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Keterangan</label>
                 <textarea
                   rows={3}
                   value={galCaption}
                   onChange={(e) => setGalCaption(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md bg-[#0D2F24] text-[#FBF9F5] text-sm font-semibold hover:bg-[#14533C] transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md bg-action text-[#FBF9F5] text-sm font-semibold hover:bg-action-hover transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Tambahkan ke Galeri
               </button>
             </form>
 
-            <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6">
-              <h2 className="font-serif text-2xl font-semibold text-[#0D2F24] mb-4">
+            <div className="lg:col-span-7 bg-surface border border-line rounded-lg p-6">
+              <h2 className="font-serif text-2xl font-semibold text-heading mb-4">
                 Daftar Dokumentasi ({data.gallery.length})
               </h2>
-              <div className="divide-y divide-[#EFEAE0]">
+              <div className="divide-y divide-line-soft">
                 {data.gallery.map((item) => {
                   const delKey = `gal-${item.id}`;
                   return (
@@ -1244,13 +1244,13 @@ export function AdminPage({
                           src={item.image}
                           alt={item.title}
                           referrerPolicy="no-referrer"
-                          className="w-16 h-12 object-cover rounded border border-[#E4DED2] shrink-0"
+                          className="w-16 h-12 object-cover rounded border border-line shrink-0"
                         />
                         <div className="min-w-0">
-                          <p className="text-xs text-[#5A635E]">
+                          <p className="text-xs text-ink-muted">
                             {item.category} · {item.date}
                           </p>
-                          <p className="font-semibold text-sm text-[#0D2F24] truncate">
+                          <p className="font-semibold text-sm text-heading truncate">
                             {item.title}
                           </p>
                         </div>
@@ -1274,7 +1274,7 @@ export function AdminPage({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteKey(null)}
-                            className="px-2.5 py-1 text-xs border border-[#D8D1C4] rounded cursor-pointer"
+                            className="px-2.5 py-1 text-xs border border-line-strong rounded cursor-pointer"
                           >
                             Batal
                           </button>
@@ -1284,7 +1284,7 @@ export function AdminPage({
                           type="button"
                           onClick={() => setConfirmDeleteKey(delKey)}
                           aria-label={`Hapus ${item.title}`}
-                          className="p-2 text-[#5A635E] hover:text-[#8F2A2A] transition-colors shrink-0 cursor-pointer"
+                          className="p-2 text-ink-muted hover:text-danger transition-colors shrink-0 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1301,69 +1301,69 @@ export function AdminPage({
         {activeTab === 'profil' && (
           <form
             onSubmit={handleSaveProfile}
-            className="bg-[#FFFFFF] border border-[#E4DED2] rounded-lg p-6 sm:p-8 max-w-4xl space-y-6"
+            className="bg-surface border border-line rounded-lg p-6 sm:p-8 max-w-4xl space-y-6"
           >
-            <h2 className="font-serif text-2xl font-semibold text-[#0D2F24]">
+            <h2 className="font-serif text-2xl font-semibold text-heading">
               Sunting Profil &amp; Tiga Angka Penting
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Nama Masjid</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Nama Masjid</label>
                 <input
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Slogan</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Slogan</label>
                 <input
                   value={profileSlogan}
                   onChange={(e) => setProfileSlogan(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Judul Sambutan Ketua</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Judul Sambutan Ketua</label>
                 <input
                   value={profileGreeting}
                   onChange={(e) => setProfileGreeting(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Alamat Lengkap</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Alamat Lengkap</label>
                 <input
                   value={profileAddress}
                   onChange={(e) => setProfileAddress(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">WhatsApp</label>
+                <label className="block text-xs font-semibold text-ink mb-1">WhatsApp</label>
                 <input
                   value={profileWa}
                   onChange={(e) => setProfileWa(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1E2421] mb-1">Email Resmi</label>
+                <label className="block text-xs font-semibold text-ink mb-1">Email Resmi</label>
                 <input
                   value={profileEmail}
                   onChange={(e) => setProfileEmail(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-[#FBF9F5] border border-[#D8D1C4] rounded-md"
+                  className="w-full px-3.5 py-2 text-sm bg-canvas border border-line-strong rounded-md"
                 />
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#E4DED2]">
-              <h3 className="text-sm font-semibold text-[#0D2F24] mb-3">
+            <div className="pt-4 border-t border-line">
+              <h3 className="text-sm font-semibold text-heading mb-3">
                 Tiga Angka Penting Beranda
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {profileStats.map((st, idx) => (
-                  <div key={st.id} className="space-y-2 p-3 bg-[#FBF9F5] rounded-md border border-[#E4DED2]">
+                  <div key={st.id} className="space-y-2 p-3 bg-canvas rounded-md border border-line">
                     <input
                       value={st.value}
                       onChange={(e) => {
@@ -1371,7 +1371,7 @@ export function AdminPage({
                         next[idx] = { ...next[idx], value: e.target.value };
                         setProfileStats(next);
                       }}
-                      className="w-full px-2.5 py-1.5 text-sm font-semibold bg-[#FFFFFF] border border-[#D8D1C4] rounded tabular-nums"
+                      className="w-full px-2.5 py-1.5 text-sm font-semibold bg-surface border border-line-strong rounded tabular-nums"
                     />
                     <input
                       value={st.label}
@@ -1380,7 +1380,7 @@ export function AdminPage({
                         next[idx] = { ...next[idx], label: e.target.value };
                         setProfileStats(next);
                       }}
-                      className="w-full px-2.5 py-1 text-xs bg-[#FFFFFF] border border-[#D8D1C4] rounded"
+                      className="w-full px-2.5 py-1 text-xs bg-surface border border-line-strong rounded"
                     />
                   </div>
                 ))}
@@ -1389,7 +1389,7 @@ export function AdminPage({
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md bg-[#0D2F24] text-[#FBF9F5] text-sm font-semibold hover:bg-[#14533C] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md bg-action text-[#FBF9F5] text-sm font-semibold hover:bg-action-hover transition-colors cursor-pointer"
             >
               <Check className="w-4 h-4" />
               Simpan Perubahan Profil

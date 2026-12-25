@@ -42,7 +42,7 @@ export function FacilitiesPage({ facilities }: FacilitiesPageProps) {
         <div
           role="tablist"
           aria-label="Filter fasilitas masjid"
-          className="flex flex-wrap items-center gap-2 pb-8 border-b border-[#E4DED2] mb-10"
+          className="flex flex-wrap items-center gap-2 pb-8 border-b border-line mb-10"
         >
           {CATEGORIES.map((category) => {
             const active = selectedCategory === category;
@@ -55,8 +55,8 @@ export function FacilitiesPage({ facilities }: FacilitiesPageProps) {
                 onClick={() => setSelectedCategory(category)}
                 className={`px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#0D2F24] text-[#FBF9F5]'
-                    : 'bg-[#F3EFE6] text-[#4A544E] hover:bg-[#E8E2D6] hover:text-[#0D2F24]'
+                    ? 'bg-action text-[#FBF9F5]'
+                    : 'bg-surface-muted text-secondary hover:bg-recess hover:text-heading'
                 }`}
               >
                 {category}
@@ -69,7 +69,7 @@ export function FacilitiesPage({ facilities }: FacilitiesPageProps) {
           {filtered.map((facility, idx) => (
             <article
               key={facility.id}
-              className="bg-[#FFFFFF] border border-[#E4DED2] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+              className="bg-surface border border-line rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
             >
               <div
                 className={`lg:col-span-5 min-h-[260px] ${
@@ -87,33 +87,33 @@ export function FacilitiesPage({ facilities }: FacilitiesPageProps) {
                   idx % 2 === 1 ? 'lg:order-1' : ''
                 }`}
               >
-                <p className="text-xs font-medium text-[#B58938]">
+                <p className="text-xs font-medium text-accent">
                   <span>{facility.category}</span>
                 </p>
-                <h2 className="font-serif text-3xl font-semibold text-[#0D2F24] mt-1.5">
+                <h2 className="font-serif text-3xl font-semibold text-heading mt-1.5">
                   {facility.name}
                 </h2>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-xs text-[#5A635E]">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-xs text-ink-muted">
                   <span className="inline-flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-[#14533C]" />
+                    <Users className="w-3.5 h-3.5 text-link" />
                     {facility.capacity}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#14533C]" />
+                    <Clock className="w-3.5 h-3.5 text-link" />
                     {facility.availability}
                   </span>
                 </div>
-                <p className="text-sm sm:text-[15px] text-[#4A544E] mt-4 leading-relaxed">
+                <p className="text-sm sm:text-[15px] text-secondary mt-4 leading-relaxed">
                   {facility.description}
                 </p>
 
-                <ul className="mt-5 pt-5 border-t border-[#EFEAE0] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <ul className="mt-5 pt-5 border-t border-line-soft grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {facility.highlights.map((highlight) => (
                     <li
                       key={highlight}
-                      className="flex items-start gap-2 text-sm text-[#1E2421]"
+                      className="flex items-start gap-2 text-sm text-ink"
                     >
-                      <Check className="w-4 h-4 text-[#14533C] shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-link shrink-0 mt-0.5" />
                       <span>{highlight}</span>
                     </li>
                   ))}

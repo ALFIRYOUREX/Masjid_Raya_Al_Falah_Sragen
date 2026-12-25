@@ -30,7 +30,7 @@ export function ArticleModal({ article, onClose }: ArticleModalProps) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-3xl bg-[#FBF9F5] border border-[#E4DED2] rounded-lg overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
+        className="relative w-full max-w-3xl bg-canvas border border-line rounded-lg overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
       >
         <button
           type="button"
@@ -42,7 +42,7 @@ export function ArticleModal({ article, onClose }: ArticleModalProps) {
         </button>
 
         <div className="overflow-y-auto">
-          <div className="aspect-[16/9] bg-[#EAE4D8]">
+          <div className="aspect-[16/9] bg-recess">
             <SmartImage
               src={article.image}
               alt={article.title}
@@ -51,21 +51,21 @@ export function ArticleModal({ article, onClose }: ArticleModalProps) {
           </div>
 
           <div className="p-6 sm:p-10">
-            <p className="text-xs text-[#5A635E]">
-              <span className="text-[#B58938] font-semibold">{article.category}</span>
+            <p className="text-xs text-ink-muted">
+              <span className="text-accent font-semibold">{article.category}</span>
               <span className="mx-2">·</span>
               <span>{article.date}</span>
               <span className="mx-2">·</span>
               <span>{article.readTime}</span>
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0D2F24] mt-2 leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-heading mt-2 leading-tight">
               {article.title}
             </h2>
-            <p className="text-xs text-[#5A635E] mt-2 pb-6 border-b border-[#E4DED2]">
+            <p className="text-xs text-ink-muted mt-2 pb-6 border-b border-line">
               Ditulis oleh {article.author}
             </p>
 
-            <div className="mt-6 space-y-4 text-[15px] sm:text-base text-[#2E3631] leading-relaxed">
+            <div className="mt-6 space-y-4 text-[15px] sm:text-base text-ink leading-relaxed">
               {article.content.map((para, idx) => (
                 <p key={idx}>{para}</p>
               ))}
@@ -104,7 +104,7 @@ export function ProgramModal({ program, onClose }: ProgramModalProps) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl bg-[#FBF9F5] border border-[#E4DED2] rounded-lg overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
+        className="relative w-full max-w-2xl bg-canvas border border-line rounded-lg overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
       >
         <button
           type="button"
@@ -116,7 +116,7 @@ export function ProgramModal({ program, onClose }: ProgramModalProps) {
         </button>
 
         <div className="overflow-y-auto">
-          <div className="aspect-[16/9] bg-[#EAE4D8]">
+          <div className="aspect-[16/9] bg-recess">
             <SmartImage
               src={program.image}
               alt={program.title}
@@ -124,24 +124,24 @@ export function ProgramModal({ program, onClose }: ProgramModalProps) {
             />
           </div>
           <div className="p-6 sm:p-8">
-            <p className="text-xs font-semibold text-[#B58938]">{program.category}</p>
-            <h2 className="font-serif text-3xl font-semibold text-[#0D2F24] mt-1.5">
+            <p className="text-xs font-semibold text-accent">{program.category}</p>
+            <h2 className="font-serif text-3xl font-semibold text-heading mt-1.5">
               {program.title}
             </h2>
-            <p className="text-sm sm:text-[15px] text-[#3D4641] mt-4 leading-relaxed">
+            <p className="text-sm sm:text-[15px] text-body mt-4 leading-relaxed">
               {program.fullDescription}
             </p>
-            <div className="mt-6 pt-5 border-t border-[#E4DED2] space-y-2.5 text-sm text-[#1E2421]">
+            <div className="mt-6 pt-5 border-t border-line space-y-2.5 text-sm text-ink">
               <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-[#14533C] shrink-0 mt-0.5" />
+                <Clock className="w-4 h-4 text-link shrink-0 mt-0.5" />
                 <span>{program.schedule}</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#14533C] shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-link shrink-0 mt-0.5" />
                 <span>{program.location}</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <Users className="w-4 h-4 text-[#14533C] shrink-0 mt-0.5" />
+                <Users className="w-4 h-4 text-link shrink-0 mt-0.5" />
                 <span>{program.beneficiaries}</span>
               </div>
             </div>
@@ -179,7 +179,7 @@ export function AgendaModal({ agenda, onClose }: AgendaModalProps) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-xl bg-[#FBF9F5] border border-[#E4DED2] rounded-lg overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
+        className="relative w-full max-w-xl bg-canvas border border-line rounded-lg overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
       >
         <button
           type="button"
@@ -209,27 +209,27 @@ export function AgendaModal({ agenda, onClose }: AgendaModalProps) {
           </div>
 
           <div className="p-6 sm:p-8 space-y-4">
-            <p className="text-sm sm:text-[15px] text-[#3D4641] leading-relaxed">
+            <p className="text-sm sm:text-[15px] text-body leading-relaxed">
               {agenda.description}
             </p>
-            <div className="pt-4 border-t border-[#E4DED2] space-y-2.5 text-sm text-[#1E2421]">
+            <div className="pt-4 border-t border-line space-y-2.5 text-sm text-ink">
               <div className="flex items-start gap-2.5">
-                <User className="w-4 h-4 text-[#14533C] shrink-0 mt-0.5" />
+                <User className="w-4 h-4 text-link shrink-0 mt-0.5" />
                 <span>
                   <strong className="font-semibold">Pemateri / Khatib:</strong>{' '}
                   {agenda.speaker}
                 </span>
               </div>
               <div className="flex items-center gap-2.5 tabular-nums">
-                <Calendar className="w-4 h-4 text-[#14533C] shrink-0" />
+                <Calendar className="w-4 h-4 text-link shrink-0" />
                 <span>{agenda.dateLabel}</span>
               </div>
               <div className="flex items-center gap-2.5 tabular-nums">
-                <Clock className="w-4 h-4 text-[#14533C] shrink-0" />
+                <Clock className="w-4 h-4 text-link shrink-0" />
                 <span>{agenda.time}</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#14533C] shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-link shrink-0 mt-0.5" />
                 <span>{agenda.location}</span>
               </div>
             </div>

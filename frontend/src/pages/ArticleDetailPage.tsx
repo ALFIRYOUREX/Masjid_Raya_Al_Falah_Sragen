@@ -14,7 +14,7 @@ export function ArticleDetailPage({
   onNavigate,
 }: ArticleDetailPageProps) {
   return (
-    <article className="bg-[#FBF9F5]">
+    <article className="bg-canvas">
       <div className="bg-[#0D2F24] text-[#FBF9F5] border-b border-[#1C4737]">
         <div className="max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
           <button
@@ -40,7 +40,7 @@ export function ArticleDetailPage({
       </div>
 
       <div className="max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
-        <div className="aspect-[16/9] rounded-lg overflow-hidden border border-[#E4DED2] bg-[#EAE4D8]">
+        <div className="aspect-[16/9] rounded-lg overflow-hidden border border-line bg-recess">
           <SmartImage
             src={article.image}
             alt={article.title}
@@ -48,17 +48,17 @@ export function ArticleDetailPage({
           />
         </div>
 
-        <p className="mt-8 font-serif italic text-xl sm:text-2xl text-[#0D2F24] leading-relaxed border-b border-[#E4DED2] pb-8">
+        <p className="mt-8 font-serif italic text-xl sm:text-2xl text-heading leading-relaxed border-b border-line pb-8">
           {article.summary}
         </p>
 
-        <div className="mt-8 space-y-5 text-[16px] sm:text-[17px] text-[#2D3530] leading-[1.8] max-w-prose">
+        <div className="mt-8 space-y-5 text-[16px] sm:text-[17px] text-ink leading-[1.8] max-w-prose">
           {article.content.map((para, idx) => (
             <p
               key={idx}
               className={
                 idx === 0
-                  ? 'first-letter:float-left first-letter:font-serif first-letter:text-5xl first-letter:font-semibold first-letter:leading-none first-letter:pr-3 first-letter:pt-1 first-letter:text-[#0D2F24]'
+                  ? 'first-letter:float-left first-letter:font-serif first-letter:text-5xl first-letter:font-semibold first-letter:leading-none first-letter:pr-3 first-letter:pt-1 first-letter:text-heading'
                   : ''
               }
             >
@@ -69,15 +69,15 @@ export function ArticleDetailPage({
 
         {/* Berita Lainnya */}
         {relatedArticles.length > 0 && (
-          <section className="mt-16 pt-12 border-t border-[#E4DED2]">
+          <section className="mt-16 pt-12 border-t border-line">
             <div className="flex items-end justify-between gap-4 mb-8">
-              <h2 className="font-serif text-3xl font-semibold text-[#0D2F24]">
+              <h2 className="font-serif text-3xl font-semibold text-heading">
                 Berita &amp; Artikel Lainnya
               </h2>
               <button
                 type="button"
                 onClick={() => onNavigate('/berita')}
-                className="text-sm font-semibold text-[#14533C] hover:text-[#0D2F24] inline-flex items-center gap-1 cursor-pointer"
+                className="text-sm font-semibold text-link hover:text-heading inline-flex items-center gap-1 cursor-pointer"
               >
                 Semua Berita
                 <ArrowRight className="w-4 h-4" />
@@ -92,9 +92,9 @@ export function ArticleDetailPage({
                     e.preventDefault();
                     onNavigate(`/berita/${item.slug}`);
                   }}
-                  className="group bg-[#FFFFFF] border border-[#E4DED2] rounded-lg overflow-hidden hover:border-[#B58938] transition-colors flex flex-col"
+                  className="group bg-surface border border-line rounded-lg overflow-hidden hover:border-[#B58938] transition-colors flex flex-col"
                 >
-                  <div className="aspect-[16/10] overflow-hidden bg-[#EAE4D8]">
+                  <div className="aspect-[16/10] overflow-hidden bg-recess">
                     <SmartImage
                       src={item.image}
                       alt={item.title}
@@ -102,10 +102,10 @@ export function ArticleDetailPage({
                     />
                   </div>
                   <div className="p-5 flex-1 flex flex-col">
-                    <p className="text-xs text-[#5A635E]">
+                    <p className="text-xs text-ink-muted">
                       {item.category} · {item.date}
                     </p>
-                    <h3 className="font-serif text-lg font-semibold text-[#0D2F24] mt-1.5 leading-snug group-hover:text-[#14533C]">
+                    <h3 className="font-serif text-lg font-semibold text-heading mt-1.5 leading-snug group-hover:text-link">
                       {item.title}
                     </h3>
                   </div>

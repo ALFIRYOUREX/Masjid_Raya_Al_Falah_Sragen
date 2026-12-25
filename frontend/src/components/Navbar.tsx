@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { AuthSession } from '../types';
 
 interface NavbarProps {
@@ -7,6 +7,35 @@ interface NavbarProps {
   session: AuthSession | null;
   onNavigate: (path: string) => void;
   shortName: string;
+}
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark');
+  const label = dark ? 'Gunakan mode terang' : 'Gunakan mode gelap';
+  const Icon = dark ? Sun : Moon;
+
+  function toggleTheme() {
+    const next = dark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    setDark(next === 'dark');
+    try {
+      localStorage.setItem('alfalah-theme', next);
+    } catch {
+      // Keep the current theme even when browser storage is disabled.
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={toggleTheme}
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface text-heading hover:bg-surface-muted hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer motion-safe:transition-colors"
+    >
+      <Icon aria-hidden="true" className={dark ? 'size-5 text-gold-light' : 'size-5'} />
+    </button>
+  );
 }
 
 export function Navbar({
@@ -47,10 +76,10 @@ export function Navbar({
   const isAdmin = currentPath === '/kelola' || currentPath === '/masuk';
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FBF9F5]/95 backdrop-blur-md border-b border-[#E4DED2]">
+    <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md border-b border-line">
       <div
         ref={navRef}
-        className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8"
+        className="max-w-7xl mx-auto px-3 min-[370px]:px-5 sm:px-8 h-16 flex items-center justify-between gap-1 sm:gap-4 lg:gap-6"
       >
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
@@ -59,16 +88,16 @@ export function Navbar({
             e.preventDefault();
             handleSelect('/');
           }}
-          className="font-serif text-2xl font-semibold tracking-tight text-[#0D2F24] hover:text-[#14533C] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B58938] rounded-sm"
+          className="inline-flex items-center min-w-0 font-serif text-xl min-[370px]:text-2xl font-semibold tracking-tight text-heading hover:text-link transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B58938] rounded-sm"
         >
-          <img alt="Logo Masjid Raya Al Falah" width="40" height="40" className="inline-block mr-2 w-10 h-10 rounded-full" src="/alfalah/logo.webp" />
-          {shortName}
+          <img alt="Logo Masjid Raya Al Falah" width="40" height="40" className="shrink-0 mr-2 size-9 min-[370px]:size-10 rounded-full" src="/alfalah/logo.webp" />
+          <span className="truncate">{shortName}</span>
         </a>
 
         {/* Zone 2: 5 concise single-line links covering all public routes */}
         <nav
           aria-label="Navigasi utama"
-          className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#5A635E]"
+          className="hidden lg:flex items-center gap-7 text-sm font-medium text-ink-muted"
         >
           <a
             href="/"
@@ -77,7 +106,7 @@ export function Navbar({
               handleSelect('/');
             }}
             className={`relative py-1 whitespace-nowrap shrink-0 transition-colors ${
-              isHome ? 'text-[#0D2F24] font-semibold' : 'hover:text-[#0D2F24]'
+              isHome ? 'text-heading font-semibold' : 'hover:text-heading'
             }`}
           >
             Beranda
@@ -93,7 +122,7 @@ export function Navbar({
               handleSelect('/profil');
             }}
             className={`relative py-1 whitespace-nowrap shrink-0 transition-colors ${
-              isProfil ? 'text-[#0D2F24] font-semibold' : 'hover:text-[#0D2F24]'
+              isProfil ? 'text-heading font-semibold' : 'hover:text-heading'
             }`}
           >
             Profil
@@ -112,8 +141,8 @@ export function Navbar({
               aria-expanded={openDropdown === 'layanan'}
               className={`relative flex items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isLayananGroup
-                  ? 'text-[#0D2F24] font-semibold'
-                  : 'hover:text-[#0D2F24]'
+                  ? 'text-heading font-semibold'
+                  : 'hover:text-heading'
               }`}
             >
               Layanan
@@ -127,7 +156,7 @@ export function Navbar({
               )}
             </button>
             {openDropdown === 'layanan' && (
-              <div className="absolute left-0 top-full mt-3 w-56 bg-[#FFFFFF] border border-[#E4DED2] rounded-lg shadow-lg py-2 z-50">
+              <div className="absolute left-0 top-full mt-3 w-56 bg-surface border border-line rounded-lg shadow-lg py-2 z-50">
                 <a
                   href="/layanan"
                   onClick={(e) => {
@@ -136,8 +165,8 @@ export function Navbar({
                   }}
                   className={`block w-full text-left px-4 py-2.5 text-sm transition-colors ${
                     currentPath.startsWith('/layanan')
-                      ? 'bg-[#F3EFE6] text-[#0D2F24] font-semibold'
-                      : 'text-[#1E2421] hover:bg-[#F3EFE6]'
+                      ? 'bg-surface-muted text-heading font-semibold'
+                      : 'text-ink hover:bg-surface-muted'
                   }`}
                 >
                   Layanan &amp; Program
@@ -150,8 +179,8 @@ export function Navbar({
                   }}
                   className={`block w-full text-left px-4 py-2.5 text-sm transition-colors ${
                     currentPath === '/fasilitas'
-                      ? 'bg-[#F3EFE6] text-[#0D2F24] font-semibold'
-                      : 'text-[#1E2421] hover:bg-[#F3EFE6]'
+                      ? 'bg-surface-muted text-heading font-semibold'
+                      : 'text-ink hover:bg-surface-muted'
                   }`}
                 >
                   Fasilitas Masjid
@@ -170,8 +199,8 @@ export function Navbar({
               aria-expanded={openDropdown === 'informasi'}
               className={`relative flex items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isInfoGroup
-                  ? 'text-[#0D2F24] font-semibold'
-                  : 'hover:text-[#0D2F24]'
+                  ? 'text-heading font-semibold'
+                  : 'hover:text-heading'
               }`}
             >
               Informasi
@@ -185,7 +214,7 @@ export function Navbar({
               )}
             </button>
             {openDropdown === 'informasi' && (
-              <div className="absolute left-0 top-full mt-3 w-56 bg-[#FFFFFF] border border-[#E4DED2] rounded-lg shadow-lg py-2 z-50">
+              <div className="absolute left-0 top-full mt-3 w-56 bg-surface border border-line rounded-lg shadow-lg py-2 z-50">
                 <a
                   href="/berita"
                   onClick={(e) => {
@@ -194,8 +223,8 @@ export function Navbar({
                   }}
                   className={`block w-full text-left px-4 py-2.5 text-sm transition-colors ${
                     currentPath.startsWith('/berita')
-                      ? 'bg-[#F3EFE6] text-[#0D2F24] font-semibold'
-                      : 'text-[#1E2421] hover:bg-[#F3EFE6]'
+                      ? 'bg-surface-muted text-heading font-semibold'
+                      : 'text-ink hover:bg-surface-muted'
                   }`}
                 >
                   Berita &amp; Kegiatan
@@ -208,8 +237,8 @@ export function Navbar({
                   }}
                   className={`block w-full text-left px-4 py-2.5 text-sm transition-colors ${
                     currentPath === '/agenda'
-                      ? 'bg-[#F3EFE6] text-[#0D2F24] font-semibold'
-                      : 'text-[#1E2421] hover:bg-[#F3EFE6]'
+                      ? 'bg-surface-muted text-heading font-semibold'
+                      : 'text-ink hover:bg-surface-muted'
                   }`}
                 >
                   Agenda Masjid
@@ -222,8 +251,8 @@ export function Navbar({
                   }}
                   className={`block w-full text-left px-4 py-2.5 text-sm transition-colors ${
                     currentPath === '/galeri'
-                      ? 'bg-[#F3EFE6] text-[#0D2F24] font-semibold'
-                      : 'text-[#1E2421] hover:bg-[#F3EFE6]'
+                      ? 'bg-surface-muted text-heading font-semibold'
+                      : 'text-ink hover:bg-surface-muted'
                   }`}
                 >
                   Galeri Dokumentasi
@@ -239,7 +268,7 @@ export function Navbar({
               handleSelect('/kontak');
             }}
             className={`relative py-1 whitespace-nowrap shrink-0 transition-colors ${
-              isKontak ? 'text-[#0D2F24] font-semibold' : 'hover:text-[#0D2F24]'
+              isKontak ? 'text-heading font-semibold' : 'hover:text-heading'
             }`}
           >
             Kontak
@@ -249,15 +278,15 @@ export function Navbar({
           </a>
         </nav>
 
-        {/* Zone 3: Single Primary Action */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-0.5 sm:gap-3 shrink-0">
+          <ThemeToggle />
           <button
             type="button"
             onClick={() => handleSelect(session ? '/kelola' : '/masuk')}
             className={`hidden sm:inline-flex items-center px-4 py-2 rounded-md text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B58938] ${
               isAdmin
                 ? 'bg-[#B58938] text-[#FFFFFF]'
-                : 'bg-[#0D2F24] text-[#FBF9F5] hover:bg-[#14533C]'
+                : 'bg-action text-[#FBF9F5] hover:bg-action-hover'
             }`}
           >
             {session ? 'Kelola' : 'Masuk'}
@@ -267,7 +296,7 @@ export function Navbar({
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-md text-[#0D2F24] hover:bg-[#F3EFE6] transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-md text-heading hover:bg-surface-muted transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -276,7 +305,7 @@ export function Navbar({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden bg-[#FBF9F5] border-t border-[#E4DED2] px-5 py-4 space-y-1">
+        <div className="lg:hidden bg-canvas border-t border-line px-5 py-4 space-y-1">
           {[
             { path: '/', label: 'Beranda' },
             { path: '/profil', label: 'Profil Masjid' },
@@ -301,15 +330,15 @@ export function Navbar({
                 }}
                 className={`block w-full text-left px-3 py-3 rounded-md text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-[#0D2F24] text-[#FBF9F5]'
-                    : 'text-[#1E2421] hover:bg-[#F3EFE6]'
+                    ? 'bg-action text-[#FBF9F5]'
+                    : 'text-ink hover:bg-surface-muted'
                 }`}
               >
                 {item.label}
               </a>
             );
           })}
-          <div className="pt-3 mt-2 border-t border-[#E4DED2]">
+          <div className="pt-3 mt-2 border-t border-line">
             <button
               type="button"
               onClick={() => handleSelect(session ? '/kelola' : '/masuk')}

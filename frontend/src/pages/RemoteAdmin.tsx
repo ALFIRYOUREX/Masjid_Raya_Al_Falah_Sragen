@@ -5,7 +5,7 @@ import { wibDay } from '../utils/wib';
 import { LoadingState } from '../components/StatusStates';
 
 type Props = { session: AuthSession; onLogout: (expired?: boolean) => void };
-const input = 'block w-full mt-1 border border-stone-300 rounded-md p-3 bg-white text-sm';
+const input = 'block w-full mt-1 border border-line-strong rounded-md p-3 bg-surface text-sm';
 const button =
   'px-4 py-2 rounded-md bg-[#14533C] text-white text-sm disabled:opacity-50 cursor-pointer';
 
@@ -104,18 +104,18 @@ export function RemoteAdmin({ session, onLogout }: Props) {
   return (
     <section className="max-w-6xl mx-auto px-5 py-10 space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-serif text-4xl text-[#14533C]">Dashboard pengurus</h1>
+        <h1 className="font-serif text-4xl text-link">Dashboard pengurus</h1>
         <button className={button} onClick={() => onLogout()}>
           Keluar
         </button>
       </div>
       {notice && (
-        <p role="status" className="text-green-900">
+        <p role="status" className="text-link">
           {notice}
         </p>
       )}
       {error && (
-        <div role="alert" className="p-4 bg-red-50 text-red-900">
+        <div role="alert" className="p-4 bg-danger-soft text-danger">
           {error}
           <button className="ml-4 underline" onClick={() => setRevision((n) => n + 1)}>
             Muat ulang data
@@ -128,7 +128,7 @@ export function RemoteAdmin({ session, onLogout }: Props) {
           key={editing?.id || 'new'}
           onSubmit={save}
           id="editor"
-          className="bg-white border border-stone-200 rounded-xl p-5 space-y-4"
+          className="bg-surface border border-line rounded-xl p-5 space-y-4"
         >
           <h2 className="text-2xl font-serif">{editing ? 'Ubah berita' : 'Tambah berita'}</h2>
           <label className="block">
@@ -204,7 +204,7 @@ export function RemoteAdmin({ session, onLogout }: Props) {
             </thead>
             <tbody>
               {news.map((a) => (
-                <tr key={a.id} className="border-b border-stone-200">
+                <tr key={a.id} className="border-b border-line">
                   <td className="p-3">{a.title}</td>
                   <td>{a.status}</td>
                   <td>{a.date}</td>
@@ -219,7 +219,7 @@ export function RemoteAdmin({ session, onLogout }: Props) {
                       Ubah
                     </button>
                     <button
-                      className="p-2 text-red-800 underline"
+                      className="p-2 text-danger underline"
                       onClick={() => {
                         if (window.confirm('Hapus berita “' + a.title + '”?'))
                           void mutate(
@@ -244,7 +244,7 @@ export function RemoteAdmin({ session, onLogout }: Props) {
           Pesan masuk ({messages.filter((m) => !m.isRead).length} belum dibaca)
         </h2>
         {messages.map((m) => (
-          <article key={m.id} className="bg-white p-5 rounded-xl space-y-3 wrap-anywhere">
+          <article key={m.id} className="bg-surface p-5 rounded-xl space-y-3 wrap-anywhere">
             <h3 className="font-bold">
               {m.subject} · {m.isRead ? 'Dibaca' : 'Belum dibaca'}
             </h3>

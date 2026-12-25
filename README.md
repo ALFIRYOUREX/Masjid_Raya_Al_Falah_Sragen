@@ -14,7 +14,7 @@ npm ci
 npm run dev
 ```
 
-Buka [localhost port 3000](http://localhost:3000). Tanpa konfigurasi API, label simulasi muncul di atas halaman. Konten contoh, berita, dan pesan disimpan hanya di browser ini. Jangan gunakan data pribadi asli. Untuk menghubungkan Django, salin .env.example menjadi .env.local di folder frontend dan mulai ulang Vite. Di PowerShell gunakan perintah berikut.
+Buka [localhost port 3000](http://localhost:3000). Tanpa konfigurasi API, situs berjalan dalam mode simulasi. Formulir kontak menjelaskan bahwa pesan hanya disimpan di browser. Konten contoh, berita, dan pesan disimpan hanya di browser ini. Jangan gunakan data pribadi asli. Untuk menghubungkan Django, salin .env.example menjadi .env.local di folder frontend dan mulai ulang Vite. Di PowerShell gunakan perintah berikut.
 
 ```powershell
 Copy-Item .env.example .env.local
@@ -27,6 +27,10 @@ npm run dev
 | VITE_AUTH_SCHEME | Bearer untuk Simple JWT atau Token untuk DRF TokenAuthentication |
 
 Variabel VITE_* dapat dibaca pengunjung. Jangan memasukkan rahasia. Saat API aktif, kegagalan koneksi menampilkan pesan dan tombol coba lagi. Data contoh tidak digunakan sebagai pengganti respons API.
+
+## Tema tampilan
+
+Tema awal mengikuti pengaturan perangkat. Tombol bulan atau matahari di bilah navigasi mengganti tema di seluruh halaman. Browser menyimpan pilihan di `localStorage` dengan kunci `alfalah-theme` jika penyimpanan diizinkan.
 
 ## Pemeriksaan
 

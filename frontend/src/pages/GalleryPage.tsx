@@ -61,7 +61,7 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
         <div
           role="tablist"
           aria-label="Filter galeri"
-          className="flex flex-wrap items-center gap-2 pb-8 border-b border-[#E4DED2] mb-10"
+          className="flex flex-wrap items-center gap-2 pb-8 border-b border-line mb-10"
         >
           {CATEGORIES.filter(c => c === 'Semua' || gallery.some(item => item.category === c)).map((category) => {
             const active = selectedCategory === category;
@@ -77,8 +77,8 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
                 }}
                 className={`px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#0D2F24] text-[#FBF9F5]'
-                    : 'bg-[#F3EFE6] text-[#4A544E] hover:bg-[#E8E2D6] hover:text-[#0D2F24]'
+                    ? 'bg-action text-[#FBF9F5]'
+                    : 'bg-surface-muted text-secondary hover:bg-recess hover:text-heading'
                 }`}
               >
                 {category}
@@ -92,9 +92,9 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
             <figure
               key={item.id}
               onClick={() => setActiveIndex(idx)}
-              className="group cursor-pointer bg-[#FFFFFF] border border-[#E4DED2] rounded-lg overflow-hidden hover:border-[#B58938] transition-colors flex flex-col"
+              className="group cursor-pointer bg-surface border border-line rounded-lg overflow-hidden hover:border-[#B58938] transition-colors flex flex-col"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-[#EAE4D8]">
+              <div className="relative aspect-[4/3] overflow-hidden bg-recess">
                 <SmartImage
                   src={item.image}
                   alt={item.title}
@@ -114,15 +114,15 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
                 )}
               </div>
               <figcaption className="p-5 flex-1 flex flex-col">
-                <p className="text-xs text-[#5A635E]">
-                  <span className="text-[#B58938] font-medium">{item.category}</span>
+                <p className="text-xs text-ink-muted">
+                  <span className="text-accent font-medium">{item.category}</span>
                   <span className="mx-2">·</span>
                   <span>{item.date}</span>
                 </p>
-                <h2 className="font-serif text-xl font-semibold text-[#0D2F24] mt-1.5 leading-snug group-hover:text-[#14533C] transition-colors">
+                <h2 className="font-serif text-xl font-semibold text-heading mt-1.5 leading-snug group-hover:text-link transition-colors">
                   {item.title}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#4A544E] mt-1.5 leading-relaxed">
+                <p className="text-xs sm:text-sm text-secondary mt-1.5 leading-relaxed">
                   {item.caption}
                 </p>
               </figcaption>
