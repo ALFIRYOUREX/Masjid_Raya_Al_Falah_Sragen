@@ -47,8 +47,33 @@ function loadSiteData(): SiteData {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_SITE_DATA;
-    const parsed = JSON.parse(raw) as Partial<SiteData>;
+    const oldImages: Record<string, string> = {
+      "/src/assets/images/hero_masjid_alfalah_1797695554404.jpg": "/alfalah/fasad.webp",
+      "/src/assets/images/interior_ruang_salat_1797695553226.jpg": "/alfalah/ruang-salat.webp",
+      "/src/assets/images/penginapan_sleeping_box_1797695555008.jpg": "/alfalah/musafir.webp",
+      "/src/assets/images/program_makan_gratis_1797695554253.jpg": "/alfalah/area-makan.webp",
+      "/src/assets/images/kajian_jamaah_masjid_1797695556852.jpg": "/alfalah/jamaah.webp",
+      "/src/assets/images/fasilitas_wudu_taman_1797695553929.jpg": "/alfalah/menara.webp"
+};
+    const parsed = JSON.parse(raw, (key, value) =>
+      (key === 'image' || key === 'hero') && typeof value === 'string' && Object.hasOwn(oldImages, value)
+        ? oldImages[value] : value
+    ) as Partial<SiteData>;
     if (parsed?.profile && Array.isArray(parsed.articles)) {
+      const defaults = INITIAL_SITE_DATA.profile;
+      if (parsed.profile.whatsapp === '6281234567890') {
+        parsed.profile.whatsapp = defaults.whatsapp;
+        parsed.profile.whatsappDisplay = defaults.whatsappDisplay;
+      }
+      parsed.profile.socials = (parsed.profile.socials ?? defaults.socials).map(item =>
+        item.url === 'https://instagram.com' ? defaults.socials.find(s => s.label === 'Instagram') ?? item : item
+      );
+      if (parsed.gallery) {
+        parsed.gallery = parsed.gallery.flatMap(item => {
+          if (!/^gal-[1-8]$/.test(item.id) || !Object.values(oldImages).includes(item.image)) return [item];
+          return INITIAL_SITE_DATA.gallery.filter(sample => sample.id === item.id);
+        });
+      }
       return {
         ...INITIAL_SITE_DATA,
         ...parsed,
@@ -434,7 +459,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#1E2421]">
-      {!HAS_REMOTE_API && <p className="bg-amber-100 text-amber-950 text-center text-sm px-4 py-2">Mode simulasi · Data contoh dan ilustrasi untuk tugas kuliah. Gunakan data uji saja.</p>}
+      {!HAS_REMOTE_API && <p className="bg-amber-100 text-amber-950 text-center text-sm px-4 py-2">Mode simulasi · Data contoh untuk tugas kuliah. Foto arsip masjid hanya sebagai ilustrasi. Gunakan data uji saja.</p>}
       <Navbar
         currentPath={locationState.pathname}
         session={session}

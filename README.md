@@ -87,8 +87,17 @@ Vercel mendukung build Vite dan aturan SPA proyek ini. Pilih Root Directory **fr
 
 | Data | Sumber | Tanggal |
 |---|---|---|
-| Logo Muhammadiyah | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg), K. H. Siradj Dahlan, vektor Hibensis, CC BY-SA 4.0 | 21 Desember 2026 |
+| Logo profil dan Instagram | [@masjidrayaalfalah_](https://www.instagram.com/masjidrayaalfalah_/) | 25 Desember 2026 |
+| WhatsApp admin | Nomor dari mahasiswa setelah koordinasi dengan admin masjid | 25 Desember 2026 |
+| Fasad · Kompasiana | [Publikasi sumber](https://www.kompasiana.com/miftahalkhadadi1555/646d969b37cb2a75e17b97f2/masjid-raya-alfalah-memberdayakan-umat-dengan-melakukan-pengelolaan-umkm) | 25 Desember 2026 |
+| Ruang salat · Binti Sholikah/Republika | [Publikasi sumber](https://rejogja.republika.co.id/berita/rtf4rs291/terinspirasi-dari-jepang-400-jamaah-pemudik-transit-di-fasilitas-masjid-raya-alfalah) | 25 Desember 2026 |
+| Jamaah · Solopos/Espos | [Publikasi sumber](https://solopos.espos.id/salat-tarawih-lebih-awal-ini-deretan-program-ramadan-di-masjid-al-falah-sragen-1880118) | 25 Desember 2026 |
+| Bilik musafir · Mohammad Ayudha/ANTARA via detikTravel | [Publikasi sumber](https://travel.detik.com/fototravel/d-6681830/asyik-masjid-di-sragen-sediakan-tempat-menginap-gratis-bagi-pemudik) | 25 Desember 2026 |
+| Menara dan area parkir · Vivin Andriani, UIN Walisongo | [Publikasi sumber](https://eprints.walisongo.ac.id/id/eprint/21334/1/Skripsi_1801036041_Vivin_Andriani_compressed.pdf#page=84) | 25 Desember 2026 |
 | Profil, statistik, pengurus dan kontak | Belum diverifikasi. Konfirmasi ke sekretariat. | Belum tersedia |
-| Berita, layanan, agenda dan foto | Data lokal dan ilustrasi untuk simulasi. Sumber riil dan nama pemberi izin belum tersedia. | Belum tersedia |
+| Berita, layanan dan agenda | Data lokal dan ilustrasi untuk simulasi. Sumber riil dan nama pemberi izin belum tersedia. | Belum tersedia |
 
 Jangan menerbitkan data contoh sebagai fakta. Cantumkan kredit foto dan tanggal sumber saat konten riil diterima. Lembar izin bertanda tangan dikumpulkan lewat Classroom dan tidak dimasukkan ke GitHub.
+
+
+Foto arsip memberi konteks lokasi, bukan bukti kejadian pada berita simulasi. Foto bilik dipotong untuk menghindari wajah. Logo memakai gambar profil Instagram, bukan master desain. Izin publikasi ulang belum dikonfirmasi. Gunakan hanya untuk peninjauan privat sampai izin pemilik tersedia.

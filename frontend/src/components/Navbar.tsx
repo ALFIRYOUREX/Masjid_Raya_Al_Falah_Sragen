@@ -61,7 +61,7 @@ export function Navbar({
           }}
           className="font-serif text-2xl font-semibold tracking-tight text-[#0D2F24] hover:text-[#14533C] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B58938] rounded-sm"
         >
-          <img alt="Muhammadiyah" width="36" height="36" className="inline-block mr-2 w-8 h-8" src="https://upload.wikimedia.org/wikipedia/commons/5/50/Muhammadiyah.svg" />
+          <img alt="Logo Masjid Raya Al Falah" width="40" height="40" className="inline-block mr-2 w-10 h-10 rounded-full" src="/alfalah/logo.webp" />
           {shortName}
         </a>
 

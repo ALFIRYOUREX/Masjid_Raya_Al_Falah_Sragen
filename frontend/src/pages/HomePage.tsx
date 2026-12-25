@@ -59,7 +59,7 @@ export function HomePage({
             alt="Masjid Raya Al Falah Sragen"
             className="w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0D2F24]/92 via-[#0D2F24]/55 to-[#0D2F24]/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0D2F24]/95 via-[#071D16]/70 to-[#071D16]/55 lg:bg-[linear-gradient(90deg,rgba(5,24,17,0.85),rgba(5,24,17,0.55)_53%,rgba(5,24,17,0.12)),linear-gradient(0deg,#0D2F24,transparent_35%)]" />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-5 sm:px-8 pt-24 pb-20 sm:pt-32 sm:pb-28 lg:pt-36 lg:pb-32">

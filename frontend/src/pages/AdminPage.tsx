@@ -51,9 +51,9 @@ const IMAGE_CHOICES = [
   { label: 'Eksterior Masjid', value: IMAGES.hero },
   { label: 'Ruang Salat Utama', value: IMAGES.prayerHall },
   { label: 'Sleeping Box Musafir', value: IMAGES.sleepingBox },
-  { label: 'Warung Makan Gratis', value: IMAGES.freeMeal },
-  { label: 'Suasana Kajian', value: IMAGES.studySession },
-  { label: 'Tempat Wudu & Taman', value: IMAGES.wuduGarden },
+  { label: 'Area Makan dan Parkir', value: IMAGES.freeMeal },
+  { label: 'Jamaah di Masjid', value: IMAGES.studySession },
+  { label: 'Menara Masjid', value: IMAGES.tower },
 ];
 
 export function AdminPage({

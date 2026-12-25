@@ -63,7 +63,7 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
           aria-label="Filter galeri"
           className="flex flex-wrap items-center gap-2 pb-8 border-b border-[#E4DED2] mb-10"
         >
-          {CATEGORIES.map((category) => {
+          {CATEGORIES.filter(c => c === 'Semua' || gallery.some(item => item.category === c)).map((category) => {
             const active = selectedCategory === category;
             return (
               <button
