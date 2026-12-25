@@ -1,12 +1,12 @@
 import { SiteData } from '../types';
 
 export const IMAGES = {
-  hero: '/src/assets/images/hero_masjid_alfalah_1797695554404.jpg',
-  prayerHall: '/src/assets/images/interior_ruang_salat_1797695553226.jpg',
-  sleepingBox: '/src/assets/images/penginapan_sleeping_box_1797695555008.jpg',
-  freeMeal: '/src/assets/images/program_makan_gratis_1797695554253.jpg',
-  studySession: '/src/assets/images/kajian_jamaah_masjid_1797695556852.jpg',
-  wuduGarden: '/src/assets/images/fasilitas_wudu_taman_1797695553929.jpg',
+  hero: '/alfalah/fasad.webp',
+  prayerHall: '/alfalah/ruang-salat.webp',
+  sleepingBox: '/alfalah/musafir.webp',
+  freeMeal: '/alfalah/area-makan.webp',
+  studySession: '/alfalah/jamaah.webp',
+  tower: '/alfalah/menara.webp',
 } as const;
 
 export const INITIAL_SITE_DATA: SiteData = {
@@ -144,8 +144,8 @@ export const INITIAL_SITE_DATA: SiteData = {
     address: 'Jl. Raya Sukowati, Kebayan 3, Sragen Tengah, Kec. Sragen',
     city: 'Kabupaten Sragen, Jawa Tengah',
     postalCode: '57211',
-    whatsapp: '6281234567890',
-    whatsappDisplay: '+62 812-3456-7890',
+    whatsapp: '6287854429107',
+    whatsappDisplay: '+62 878-5442-9107',
     email: 'sekretariat@alfalahsragen.id',
     serviceHours: 'Buka 24 Jam Setiap Hari (Sekretariat: 08.00 – 21.00 WIB)',
     mapsUrl: 'https://maps.google.com/?q=Masjid+Raya+Al+Falah+Sragen',
@@ -154,8 +154,8 @@ export const INITIAL_SITE_DATA: SiteData = {
     socials: [
       {
         label: 'Instagram',
-        handle: '@masjidalfalahsragen',
-        url: 'https://instagram.com',
+        handle: '@masjidrayaalfalah_',
+        url: 'https://www.instagram.com/masjidrayaalfalah_/',
       },
       {
         label: 'YouTube',
@@ -287,7 +287,7 @@ export const INITIAL_SITE_DATA: SiteData = {
         'Melalui sinergi infak jamaah, divisi sosial menyalurkan paket bahan pangan pokok melalui program belanja gratis dan ATM beras bagi warga membutuhkan. Armada Brigade Bersih Masjid juga berkeliling membantu perawatan karpet, tempat wudu, dan sanitasi mushala maupun masjid di desa-desa sekitar Sragen.',
       beneficiaries: 'Warga dhuafa & masjid sekitar Sragen',
       featured: false,
-      image: IMAGES.wuduGarden,
+      image: IMAGES.tower,
       order: 4,
     },
     {
@@ -352,7 +352,7 @@ export const INITIAL_SITE_DATA: SiteData = {
         'Area wudu duduk bagi jamaah berkebutuhan khusus',
         'Terpisah penuh antara jamaah putra & putri',
       ],
-      image: IMAGES.wuduGarden,
+      image: '',
     },
     {
       id: 'fac-3',
@@ -367,7 +367,7 @@ export const INITIAL_SITE_DATA: SiteData = {
         'Tersedia bilik kloset duduk & jongkok',
         'Kamar mandi bersih untuk musafir menginap',
       ],
-      image: IMAGES.wuduGarden,
+      image: '',
     },
     {
       id: 'fac-4',
@@ -544,7 +544,7 @@ export const INITIAL_SITE_DATA: SiteData = {
         'Program Brigade Bersih Masjid terus menyasar mushala dan masjid desa yang membutuhkan dukungan peralatan kebersihan profesional. Dalam pekan terakhir November, enam lokasi selesai dirawat dengan penuh kekeluargaan.',
         'Pengurus mushala di wilayah Kabupaten Sragen dapat mengajukan jadwal kunjungan melalui formulir kontak resmi pada website ini.',
       ],
-      image: IMAGES.wuduGarden,
+      image: IMAGES.tower,
       featured: false,
       status: 'terbit',
     },
@@ -638,7 +638,7 @@ export const INITIAL_SITE_DATA: SiteData = {
       location: 'Titik Kumpul Pelataran Barat Al Falah',
       description:
         'Agenda rutin pembersihan karpet, tempat wudu, dan sanitasi mushala/masjid sasaran di wilayah Kabupaten Sragen.',
-      image: IMAGES.wuduGarden,
+      image: IMAGES.tower,
     },
     {
       id: 'agd-5',
@@ -683,86 +683,57 @@ export const INITIAL_SITE_DATA: SiteData = {
   gallery: [
     {
       id: 'gal-1',
-      title: 'Pelataran Utama Saat Senja Hangat',
+      title: 'Tampak depan Masjid Raya Al Falah',
       category: 'Bangunan',
-      date: 'Desember 2026',
-      caption:
-        'Tampilan muka dan menara Masjid Raya Al Falah Sragen di Jl. Raya Sukowati pada cahaya sore yang tenang.',
+      date: '2023',
+      caption: 'Pintu masuk dan papan nama masjid di sisi pelataran.',
       mediaType: 'image',
       image: IMAGES.hero,
     },
     {
       id: 'gal-2',
-      title: 'Interior Ruang Salat Utama & Mihrab',
+      title: 'Ruang salat',
       category: 'Bangunan',
-      date: 'Desember 2026',
-      caption:
-        'Karpet hijau zamrud berpadu dinding hangat kayu jati dan pencahayaan alami di ruang ibadah utama.',
+      date: '2020',
+      caption: 'Ruang salat dengan jendela lengkung dan mihrab di bagian depan.',
       mediaType: 'image',
       image: IMAGES.prayerHall,
     },
     {
       id: 'gal-3',
-      title: 'Deretan Sleeping Box Gratis Musafir',
+      title: 'Tempat istirahat musafir',
       category: 'Fasilitas',
-      date: 'November 2026',
-      caption:
-        'Unit kapsul kayu bersih lengkap dengan bantal, selimut, dan lampu baca bagi pejalan jauh yang singgah.',
+      date: '2023',
+      caption: 'Bilik tidur bertingkat yang disediakan bagi musafir.',
       mediaType: 'image',
       image: IMAGES.sleepingBox,
     },
     {
       id: 'gal-4',
-      title: 'Area Wudu Batu Alam & Taman Tropis',
-      category: 'Fasilitas',
-      date: 'November 2026',
-      caption:
-        'Sirkulasi udara terbuka dengan taman hijau asri menghadirkan kesegaran sebelum menunaikan salat.',
+      title: 'Menara masjid',
+      category: 'Bangunan',
+      date: 'Arsip UIN Walisongo',
+      caption: 'Menara di sisi kompleks Masjid Raya Al Falah Sragen.',
       mediaType: 'image',
-      image: IMAGES.wuduGarden,
+      image: IMAGES.tower,
     },
     {
       id: 'gal-5',
-      title: 'Suasana Majelis Kajian Rutin Jamaah',
+      title: 'Jamaah di ruang salat',
       category: 'Kegiatan',
-      date: 'Desember 2026',
-      caption:
-        'Jamaah dari berbagai lapisan usia duduk tertib menyimak kajian keislaman di ruang salat utama.',
+      date: '2024',
+      caption: 'Jamaah menghadap mihrab di ruang utama masjid.',
       mediaType: 'image',
       image: IMAGES.studySession,
     },
     {
       id: 'gal-6',
-      title: 'Kebersamaan di Paviliun Makan Rakyat',
-      category: 'Kegiatan',
-      date: 'Desember 2026',
-      caption:
-        'Program makan gratis dan sajian teh jahe hangat yang selalu terbuka bagi jamaah dan masyarakat sekitar.',
+      title: 'Area makan dan parkir',
+      category: 'Fasilitas',
+      date: 'Arsip UIN Walisongo',
+      caption: 'Meja dan bangku di area beratap yang bersebelahan dengan tempat parkir.',
       mediaType: 'image',
       image: IMAGES.freeMeal,
-    },
-    {
-      id: 'gal-7',
-      title: 'Koordinasi Rutin Pengurus Takmir & Relawan',
-      category: 'Pengurus',
-      date: 'November 2026',
-      caption:
-        'Pertemuan berkala evaluasi layanan umat, kebersihan fasilitas, dan kesiapan agenda dakwah bulanan.',
-      mediaType: 'image',
-      image: IMAGES.studySession,
-    },
-    {
-      id: 'gal-8',
-      title: 'Video Dokumentasi: Sehari Bersama Layanan 24 Jam Al Falah',
-      category: 'Video',
-      date: 'Desember 2026',
-      caption:
-        'Liputan singkat suasana salat Subuh, dapur makan rakyat, pelayanan musafir, hingga kajian malam hari.',
-      mediaType: 'video',
-      image: IMAGES.hero,
-      videoDuration: '04:32',
-      videoNote:
-        'Dokumentasi ringkas profil layanan umat Masjid Raya Al Falah Sragen. Tautan video resmi dapat diperbarui melalui dashboard /kelola.',
     },
   ],
   messages: [

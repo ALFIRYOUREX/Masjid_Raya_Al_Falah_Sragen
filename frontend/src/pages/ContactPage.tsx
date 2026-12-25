@@ -115,10 +115,10 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
                   <Phone className="w-5 h-5 text-[#14533C] shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs font-semibold text-[#5A635E] uppercase tracking-wider">
-                      Telepon Sekretariat
+                      {profile.whatsapp === '6287854429107' ? 'WhatsApp Admin Masjid' : 'Telepon Sekretariat'}
                     </p>
                     <a
-                      href={`tel:+${profile.whatsapp}`}
+                      href={profile.whatsapp === '6287854429107' ? `https://wa.me/${profile.whatsapp}` : `tel:+${profile.whatsapp}`}
                       target="_blank"
                       rel="noreferrer"
                       className="text-sm font-medium text-[#14533C] hover:underline mt-1 inline-block tabular-nums"

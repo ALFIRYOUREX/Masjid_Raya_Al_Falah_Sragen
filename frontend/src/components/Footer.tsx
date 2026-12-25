@@ -99,7 +99,9 @@ export function Footer({ profile, onNavigate }: FooterProps) {
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#D5B166] shrink-0" />
-                <span className="tabular-nums">{profile.whatsappDisplay}</span>
+                {profile.whatsapp === '6287854429107'
+                  ? <a className="tabular-nums hover:underline" href="https://wa.me/6287854429107">WhatsApp Admin {profile.whatsappDisplay}</a>
+                  : <span className="tabular-nums">{profile.whatsappDisplay}</span>}
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#D5B166] shrink-0" />
@@ -118,9 +120,21 @@ export function Footer({ profile, onNavigate }: FooterProps) {
             Website ini dibuat untuk tugas kuliah Pemrograman Web berbasis Framework (TIF1336) Universitas Muhammadiyah Surakarta dan bukan website resmi Masjid Raya Al Falah Sragen.
           </p>
           <p className="text-[#FBF9F5]/55">
-            Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, via <a className="underline" href="https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg">Wikimedia Commons</a>, lisensi <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
-            {profile.credits ? ' Kredit foto: ' + profile.credits : profile.hero === undefined ? ' Ilustrasi simulasi dari aset proyek mahasiswa.' : ''}
+            Logo dari Instagram <a className="underline" href="https://www.instagram.com/masjidrayaalfalah_/">@masjidrayaalfalah_</a>.
+            {profile.credits && ' Kredit foto: ' + profile.credits}
           </p>
+          {profile.hero === undefined && (
+            <details>
+              <summary className="cursor-pointer">Sumber foto dokumentasi</summary>
+              <ul className="mt-2 space-y-1">
+                <li><a className="underline" href="https://www.kompasiana.com/miftahalkhadadi1555/646d969b37cb2a75e17b97f2/masjid-raya-alfalah-memberdayakan-umat-dengan-melakukan-pengelolaan-umkm">Fasad · Kompasiana</a></li>
+                <li><a className="underline" href="https://rejogja.republika.co.id/berita/rtf4rs291/terinspirasi-dari-jepang-400-jamaah-pemudik-transit-di-fasilitas-masjid-raya-alfalah">Ruang salat · Binti Sholikah/Republika</a></li>
+                <li><a className="underline" href="https://solopos.espos.id/salat-tarawih-lebih-awal-ini-deretan-program-ramadan-di-masjid-al-falah-sragen-1880118">Jamaah · Solopos/Espos</a></li>
+                <li><a className="underline" href="https://travel.detik.com/fototravel/d-6681830/asyik-masjid-di-sragen-sediakan-tempat-menginap-gratis-bagi-pemudik">Bilik musafir · Mohammad Ayudha/ANTARA via detikTravel</a></li>
+                <li><a className="underline" href="https://eprints.walisongo.ac.id/id/eprint/21334/1/Skripsi_1801036041_Vivin_Andriani_compressed.pdf#page=84">Menara dan area parkir · Vivin Andriani, UIN Walisongo</a></li>
+              </ul>
+            </details>
+          )}
           <p className="text-[#FBF9F5]/55 pt-1">
             © {new Date().getFullYear()} {profile.name}. Seluruh hak cipta dilindungi.
           </p>
