@@ -252,7 +252,7 @@ export function HomePage({
                 }}
                 className="group bg-surface border border-line rounded-lg overflow-hidden hover:border-[#B58938] transition-colors flex flex-col"
               >
-                <div className="aspect-[4/3] overflow-hidden bg-recess">
+                <div className="aspect-[16/9] overflow-hidden bg-recess">
                   <SmartImage
                     src={program.image}
                     alt={program.title}

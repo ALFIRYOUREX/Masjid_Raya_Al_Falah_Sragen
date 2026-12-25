@@ -1,6 +1,6 @@
 import { SourceLink } from '../components/SourceLink';
 import { useState } from 'react';
-import { Check, Clock, Users } from 'lucide-react';
+import { Check, Clock, Users, Coffee, Wifi } from 'lucide-react';
 import { FacilityCategory, FacilityItem } from '../types';
 import { PageHeader } from '../components/PageHeader';
 import { SmartImage } from '../components/SmartImage';
@@ -77,11 +77,20 @@ export function FacilitiesPage({ facilities }: FacilitiesPageProps) {
                   idx % 2 === 1 ? 'lg:order-2' : ''
                 }`}
               >
-                <SmartImage
-                  src={facility.image}
-                  alt={facility.name}
-                  className="w-full h-full object-cover"
-                />
+                {facility.id === 'fasilitas-jamaah' && !facility.image ? (
+                  <div className="h-full bg-[#103D30] text-[#FBF9F5] grid grid-cols-2 items-center px-4 py-10 text-center">
+                    <div className="border-r border-white/20">
+                      <Coffee aria-hidden="true" className="size-10 mx-auto mb-3 text-[#E8C47B]" />
+                      Teh jahe gratis
+                    </div>
+                    <div>
+                      <Wifi aria-hidden="true" className="size-10 mx-auto mb-3 text-[#E8C47B]" />
+                      Wi-Fi
+                    </div>
+                  </div>
+                ) : (
+                  <SmartImage src={facility.image ?? ''} alt={facility.name} className="w-full h-full object-cover" />
+                )}
               </div>
               <div
                 className={`lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center ${

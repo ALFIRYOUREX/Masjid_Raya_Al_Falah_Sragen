@@ -37,7 +37,9 @@ export function ServiceDetailPage({
       </div>
 
       <div className="max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
-        <div className="aspect-[16/9] rounded-lg overflow-hidden border border-line bg-recess">
+        <div className={`rounded-lg overflow-hidden border border-line bg-recess ${
+          program.image.startsWith('/alfalah/poster/') ? 'h-[clamp(150px,38vw,250px)]' : 'aspect-[16/9]'
+        }`}>
           <SmartImage
             src={program.image}
             alt={program.title}
@@ -112,7 +114,7 @@ export function ServiceDetailPage({
                   }}
                   className="group bg-surface border border-line rounded-lg overflow-hidden hover:border-[#B58938] transition-colors flex flex-col"
                 >
-                  <div className="aspect-[4/3] overflow-hidden bg-recess">
+                  <div className="aspect-[16/9] overflow-hidden bg-recess">
                     <SmartImage
                       src={item.image}
                       alt={item.title}

@@ -136,27 +136,21 @@ export function AgendaPage({
                 onClick={() => onOpenAgenda(agenda)}
                 className="group bg-surface border border-line rounded-lg overflow-hidden flex flex-col cursor-pointer hover:border-[#B58938] transition-colors"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#0D2F24]">
+                <div className="aspect-[16/9] overflow-hidden bg-recess">
                   <SmartImage
                     src={agenda.image}
                     alt=""
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D2F24]/85 via-[#0D2F24]/25 to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4 text-[#FBF9F5]">
-                    <p className="text-xs font-medium tracking-wider uppercase text-[#D5B166]">
-                      {agenda.type} ·{' '}
-                      {activeWaktu === 'akan-datang'
-                        ? (agenda.weekdays ? 'Perkiraan' : 'Akan Datang')
-                        : 'Agenda Lalu'}
-                    </p>
-                    <p className="text-sm font-semibold mt-0.5 tabular-nums">
-                      {agenda.dateLabel}
-                    </p>
-                  </div>
                 </div>
 
                 <div className="p-6 flex flex-col flex-1">
+                  <p className="mb-2 text-xs font-semibold tracking-wide text-accent">
+                    {agenda.type} ·{' '}
+                    {activeWaktu === 'akan-datang'
+                      ? (agenda.weekdays ? 'Perkiraan' : 'Akan Datang')
+                      : 'Agenda Lalu'}
+                  </p>
                   <h2 className="font-serif text-2xl font-semibold text-heading leading-snug group-hover:text-link transition-colors">
                     <button type="button" className="cursor-pointer text-left" aria-haspopup="dialog">{agenda.title}</button>
                   </h2>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { INITIAL_SITE_DATA as site } from '../src/data/initialData.ts';
-import { upgradeLocal } from '../src/data/upgradeLocal.ts';
+import { refreshCovers, upgradeLocal } from '../src/data/upgradeLocal.ts';
 import { agendaSchedule } from '../src/utils/agenda.ts';
 
 test('Published local content has a source and a local file for every image', () => {
@@ -12,7 +12,8 @@ test('Published local content has a source and a local file for every image', ()
     for (const item of items) {
       assert.equal(new URL(item.source.url).protocol, 'https:');
       assert.ok(item.source.label);
-      assert.ok(existsSync(new URL('../public' + item.image, import.meta.url)), item.image);
+      if (item.id === 'fasilitas-jamaah') assert.equal(item.image, undefined);
+      else assert.ok(item.image && existsSync(new URL('../public' + item.image, import.meta.url)), item.id);
     }
   }
   assert.ok(site.articles.filter(a => a.status === 'terbit').length > 6);
@@ -62,4 +63,43 @@ test('Upgrade of stored v2 samples keeps messages, profile, management and added
   }
   assert.equal(next.articles[0].id, 'art-1234567');
   assert.equal(next.gallery[0].id, 'gal-1234567');
+});
+
+test('News, service and agenda covers are specific to the subject', () => {
+  const byTopic = {
+    'makan-siang': ['layanan-makan'],
+    'ahad': ['layanan-ahad', 'rutin-ahad'],
+    'malam': ['layanan-malam', 'rutin-malam'],
+    'shubuh-quran': ['layanan-quran'],
+    'buka-puasa': ['layanan-berbuka'],
+    'umkm': ['layanan-umkm', 'rutin-umkm'],
+    'muslimah': ['layanan-muslimah', 'rutin-muslimah'],
+    'ramadhan-fest': ['layanan-ramadhan', 'berita-ramadhan'],
+    'al-fajr-run': ['berita-lari', 'acara-lari'],
+    'bazar-durian': ['berita-bazar', 'acara-bazar'],
+    'bakti-sosial': ['berita-kesehatan', 'acara-kesehatan'],
+    'kelas-baca': ['berita-kelas'],
+    'kajian-pekanan': ['berita-malam'],
+    'jadwal': ['berita-jadwal'],
+  };
+  const entries = [...site.articles, ...site.agendas, ...site.programs];
+  for (const [topic, ids] of Object.entries(byTopic)) {
+    for (const id of ids) assert.equal(entries.find(item => item.id === id)?.image, '/alfalah/poster/' + topic + '.webp', id);
+  }
+});
+
+test('Refreshing stored covers preserves custom media, edits and deletions', () => {
+  const saved = {
+    articles: [
+      {id: 'berita-lari', title: 'Edited title', image: '/alfalah/fasad.webp'},
+      {id: 'berita-bazar', image: 'data:image/webp;base64,test'},
+      {id: 'art-100', image: '/alfalah/fasad.webp'},
+    ],
+    facilities: [{id: 'fasilitas-jamaah', image: '/alfalah/papan-nama.webp'}],
+  };
+  const next = refreshCovers(saved);
+  assert.deepEqual(next.articles[0], {...saved.articles[0], image: '/alfalah/poster/al-fajr-run.webp'});
+  assert.deepEqual(next.articles.slice(1), saved.articles.slice(1));
+  assert.equal(next.facilities[0].image, undefined);
+  assert.deepEqual(refreshCovers(next), next);
 });

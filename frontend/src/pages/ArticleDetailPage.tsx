@@ -41,7 +41,9 @@ export function ArticleDetailPage({
       </div>
 
       <div className="max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
-        <div className="aspect-[16/9] rounded-lg overflow-hidden border border-line bg-recess">
+        <div className={`rounded-lg overflow-hidden border border-line bg-recess ${
+          article.image.startsWith('/alfalah/poster/') ? 'h-[clamp(225px,52vw,520px)]' : 'aspect-[16/9]'
+        }`}>
           <SmartImage
             src={article.image}
             alt={article.title}
@@ -71,7 +73,9 @@ export function ArticleDetailPage({
         {article.source && (
           <div className="mt-8 border-t border-line pt-5">
             <SourceLink source={article.source} />
-            <p className="mt-2 text-xs text-ink-muted">Foto sampul dari arsip masjid. Kredit foto tersedia di galeri.</p>
+            {article.image.startsWith('/alfalah/poster/') && (
+              <p className="mt-2 text-xs text-ink-muted">Sampul diambil dari poster pada unggahan di atas.</p>
+            )}
           </div>
         )}
 

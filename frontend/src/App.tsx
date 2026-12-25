@@ -41,7 +41,7 @@ import { LoginPage } from './pages/LoginPage';
 import { AdminPage } from './pages/AdminPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-import { upgradeLocal } from './data/upgradeLocal';
+import { refreshCovers, upgradeLocal } from './data/upgradeLocal';
 
 const LEGACY_KEY = 'alfalah_sragen_site_data_v2';
 const STORAGE_KEY = 'alfalah_sragen_site_data_v3';
@@ -49,7 +49,7 @@ const STORAGE_KEY = 'alfalah_sragen_site_data_v3';
 function loadSiteData(): SiteData {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return { ...INITIAL_SITE_DATA, ...JSON.parse(saved) };
+    if (saved) return refreshCovers(JSON.parse(saved));
     const raw = localStorage.getItem(LEGACY_KEY);
     if (!raw) return INITIAL_SITE_DATA;
     const oldImages: Record<string, string> = {

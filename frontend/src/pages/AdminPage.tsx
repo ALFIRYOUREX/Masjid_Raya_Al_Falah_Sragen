@@ -605,7 +605,7 @@ export function AdminPage({
                     src={newsImage}
                     alt="Pratinjau sampul berita"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                 </div>
               </div>
@@ -687,7 +687,7 @@ export function AdminPage({
                                 src={item.image}
                                 alt={item.title}
                                 referrerPolicy="no-referrer"
-                                className="w-14 h-10 object-cover rounded border border-line shrink-0 hidden sm:block"
+                                className="w-14 h-10 object-contain rounded border border-line shrink-0 hidden sm:block"
                               />
                               <div>
                                 <p className="font-semibold text-heading leading-snug">

@@ -112,7 +112,7 @@ export interface FacilityItem {
   availability?: string;
   description: string;
   highlights: string[];
-  image: string;
+  image?: string;
 }
 
 export type ArticleCategory =

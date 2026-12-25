@@ -192,23 +192,17 @@ export function AgendaModal({ agenda, onClose }: AgendaModalProps) {
         </button>
 
         <div className="overflow-y-auto">
-          <div className="relative aspect-[4/3] bg-[#0D2F24]">
-            <SmartImage
-              src={agenda.image}
-              alt={agenda.title}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0D2F24]/90 via-[#0D2F24]/30 to-transparent" />
-            <div className="absolute bottom-5 left-6 right-6 text-[#FBF9F5]">
-              <p className="text-xs tracking-[0.18em] uppercase text-[#D5B166] font-semibold">
-                {agenda.type} · Masjid Raya Al Falah Sragen
-              </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-semibold mt-1 leading-snug">
-                {agenda.title}
-              </h2>
-            </div>
+          <div className="p-6 sm:px-8 pr-16 sm:pr-16">
+            <p className="text-xs tracking-wide uppercase text-accent font-semibold">
+              {agenda.type} · Masjid Raya Al Falah Sragen
+            </p>
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-heading mt-1 leading-snug">
+              {agenda.title}
+            </h2>
           </div>
-
+          <div className="aspect-[16/9] bg-recess">
+            <SmartImage src={agenda.image} alt={agenda.title} className="w-full h-full object-cover" />
+          </div>
           <div className="p-6 sm:p-8 space-y-4">
             <p className="text-sm sm:text-[15px] text-body leading-relaxed">
               {agenda.description}
