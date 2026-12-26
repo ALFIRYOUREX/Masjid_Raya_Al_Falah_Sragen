@@ -75,15 +75,6 @@ export function Footer({ profile, onNavigate }: FooterProps) {
                 </li>
               ))}
             </ul>
-            <div className="mt-6 pt-5 border-t border-[#1C4737]">
-              <button
-                type="button"
-                onClick={() => onNavigate('/kelola')}
-                className="text-xs font-semibold text-[#D5B166] hover:text-[#FBF9F5] transition-colors cursor-pointer"
-              >
-                Dashboard Pengurus (/kelola)
-              </button>
-            </div>
           </div>
 
           <div>
