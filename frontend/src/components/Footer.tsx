@@ -112,8 +112,23 @@ export function Footer({ profile, onNavigate }: FooterProps) {
           <p>
             Website ini dibuat untuk tugas kuliah Pemrograman Web berbasis Framework (TIF1336) Universitas Muhammadiyah Surakarta dan bukan website resmi Masjid Raya Al Falah Sragen.
           </p>
-          <p className="text-[#FBF9F5]/55">
-            Logo dari Instagram <a className="underline" href="https://www.instagram.com/masjidrayaalfalah_/">@masjidrayaalfalah_</a>.
+          <div className="flex items-center gap-3 py-2">
+            <img
+              src="/Muhammadiyah.svg"
+              alt="Logo Muhammadiyah"
+              width={64}
+              height={64}
+              className="shrink-0 rounded-full bg-white p-1.5 object-contain"
+            />
+            <p>
+              <strong className="block text-sm font-semibold text-[#FBF9F5]">Logo Muhammadiyah:</strong>
+              K. H. Siradj Dahlan, vektor oleh Hibensis, via{' '}
+              <a className="underline hover:text-[#D5B166]" href="https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg">Wikimedia Commons</a>, lisensi{' '}
+              <a className="whitespace-nowrap underline hover:text-[#D5B166]" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+            </p>
+          </div>
+          <p className="text-[#FBF9F5]/70">
+            Logo masjid dari Instagram <a className="underline" href="https://www.instagram.com/masjidrayaalfalah_/">@masjidrayaalfalah_</a>.
             {profile.credits && ' Kredit foto: ' + profile.credits}
           </p>
           {profile.hero === undefined && (
