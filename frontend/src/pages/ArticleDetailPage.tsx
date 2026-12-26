@@ -41,15 +41,12 @@ export function ArticleDetailPage({
       </div>
 
       <div className="max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
-        <div className={`rounded-lg overflow-hidden border border-line bg-recess ${
-          article.image.startsWith('/alfalah/poster/') ? 'h-[clamp(225px,52vw,520px)]' : 'aspect-[16/9]'
-        }`}>
-          <SmartImage
-            src={article.image}
-            alt={article.title}
-            className="w-full h-full object-cover"
-          />
-        </div>
+        <SmartImage
+          src={article.image}
+          alt={article.title}
+          layout="detail"
+          className="w-full aspect-video rounded-lg border border-line bg-recess"
+        />
 
         <p className="mt-8 font-serif italic text-xl sm:text-2xl text-heading leading-relaxed border-b border-line pb-8">
           {article.summary}

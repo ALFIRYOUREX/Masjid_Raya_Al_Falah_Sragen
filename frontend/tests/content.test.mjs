@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { INITIAL_SITE_DATA as site } from '../src/data/initialData.ts';
+import { ArticleDetailPage } from '../src/pages/ArticleDetailPage.tsx';
+import { ServiceDetailPage } from '../src/pages/ServiceDetailPage.tsx';
 import { refreshCovers, upgradeLocal } from '../src/data/upgradeLocal.ts';
 import { agendaSchedule } from '../src/utils/agenda.ts';
 
@@ -85,6 +89,21 @@ test('News, service and agenda covers are specific to the subject', () => {
   const entries = [...site.articles, ...site.agendas, ...site.programs];
   for (const [topic, ids] of Object.entries(byTopic)) {
     for (const id of ids) assert.equal(entries.find(item => item.id === id)?.image, '/alfalah/poster/' + topic + '.webp', id);
+  }
+});
+
+test('Detail pages display a single uncropped poster without a blurred copy', () => {
+  const article = site.articles.find(item => item.id === 'berita-ramadhan');
+  const program = site.programs.find(item => item.id === 'layanan-ramadhan');
+  for (const page of [
+    createElement(ArticleDetailPage, { article, relatedArticles: [] }),
+    createElement(ServiceDetailPage, { program, otherPrograms: [] }),
+  ]) {
+    const html = renderToStaticMarkup(page);
+    const posters = html.match(/<img[^>]+ramadhan-fest\.webp[^>]*>/g) ?? [];
+    assert.equal(posters.length, 1);
+    assert.match(posters[0], /object-contain/);
+    assert.doesNotMatch(posters[0], /object-cover/);
   }
 });
 

@@ -37,15 +37,12 @@ export function ServiceDetailPage({
       </div>
 
       <div className="max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
-        <div className={`rounded-lg overflow-hidden border border-line bg-recess ${
-          program.image.startsWith('/alfalah/poster/') ? 'h-[clamp(150px,38vw,250px)]' : 'aspect-[16/9]'
-        }`}>
-          <SmartImage
-            src={program.image}
-            alt={program.title}
-            className="w-full h-full object-cover"
-          />
-        </div>
+        <SmartImage
+          src={program.image}
+          alt={program.title}
+          layout="detail"
+          className="w-full aspect-video rounded-lg border border-line bg-recess"
+        />
 
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-8 space-y-5">

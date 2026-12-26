@@ -4,6 +4,7 @@ import { Landmark } from 'lucide-react';
 interface SmartImageProps {
   src: string;
   alt: string;
+  layout?: 'frame' | 'detail';
   className?: string;
   aspectClassName?: string;
 }
@@ -11,6 +12,7 @@ interface SmartImageProps {
 export function SmartImage({
   src,
   alt,
+  layout = 'frame',
   className = '',
   aspectClassName = '',
 }: SmartImageProps) {
@@ -31,8 +33,27 @@ export function SmartImage({
     );
   }
 
-  // Preserve the poster lettering regardless of the frame's aspect ratio.
+  // On detail pages, size the poster itself instead of filling a thumbnail frame.
   if (src.startsWith('/alfalah/poster/')) {
+    if (layout === 'detail') {
+      return (
+        <a
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Buka poster ${alt} dalam ukuran penuh di tab baru`}
+          className="block mx-auto w-fit max-w-full cursor-zoom-in rounded-lg focus-visible:outline-offset-4"
+        >
+          <img
+            src={src}
+            alt={`Poster · ${alt}`}
+            onError={() => setFailedSrc(src)}
+            className="block w-auto h-auto max-w-full max-h-[min(76svh,48rem)] object-contain rounded-lg ring-1 ring-line"
+          />
+        </a>
+      );
+    }
+
     return (
       <div className="relative isolate h-full w-full overflow-hidden bg-[#F6F4EC]">
         <img
