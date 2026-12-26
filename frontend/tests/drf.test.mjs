@@ -2,6 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPublic, request, ApiError } from '../src/services/drf.ts';
 
+test('The contact page keeps mosque social links when using the API', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) =>
+    Response.json(url === '/api/profil/' ? { nama: 'Profil uji' } : []));
+  const { profile } = await loadPublic({ name: 'kontak' }, new AbortController().signal);
+  assert.equal(profile.name, 'Profil uji');
+  const links = Object.fromEntries(profile.socials.map(s => [s.label, s.url]));
+  assert.equal(links.YouTube, 'https://www.youtube.com/@MasjidRayaAlFalah');
+  assert.equal(links.Facebook, 'https://www.facebook.com/masjidrayaalfalah');
+});
+
 test('DRF search preserves the server count and requests page 2', async (t) => {
   const urls = [];
   t.mock.method(globalThis, 'fetch', async (url) => {

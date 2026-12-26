@@ -160,20 +160,20 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
                 <p className="text-xs font-semibold tracking-[0.15em] uppercase text-ink-muted mb-3">
                   Media Sosial Resmi
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-2.5">
                   {profile.socials.map((soc) => (
                     <a
                       key={soc.label}
                       href={soc.url}
                       target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-between px-4 py-3 bg-surface border border-line rounded-md hover:border-[#B58938] transition-colors text-sm"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between gap-2 px-4 py-3 bg-surface border border-line rounded-md hover:border-[#B58938] transition-colors text-sm"
                     >
-                      <span>
+                      <span className="min-w-0 wrap-anywhere">
                         <strong className="font-semibold text-heading">
                           {soc.label}
                         </strong>
-                        <span className="text-ink-muted ml-2">{soc.handle}</span>
+                        <span className="text-ink-muted inline-block max-w-full ml-2">{soc.handle}</span>
                       </span>
                       <ExternalLink className="w-4 h-4 text-accent shrink-0" />
                     </a>

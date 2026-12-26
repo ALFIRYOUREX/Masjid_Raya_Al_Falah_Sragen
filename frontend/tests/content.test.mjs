@@ -5,9 +5,28 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { INITIAL_SITE_DATA as site } from '../src/data/initialData.ts';
 import { ArticleDetailPage } from '../src/pages/ArticleDetailPage.tsx';
+import { ContactPage } from '../src/pages/ContactPage.tsx';
 import { ServiceDetailPage } from '../src/pages/ServiceDetailPage.tsx';
 import { refreshCovers, upgradeLocal } from '../src/data/upgradeLocal.ts';
 import { agendaSchedule } from '../src/utils/agenda.ts';
+
+test('Contact links open the mosque accounts for new, v2 and v3 visitors', () => {
+  const custom = { label: 'Instagram', handle: '@custom', url: 'https://www.instagram.com/custom/' };
+  const saved = { profile: { socials: [
+    custom,
+    { label: 'YouTube', url: 'https://youtube.com' },
+    { label: 'Facebook', url: 'https://facebook.com' },
+  ] } };
+  const restored = [upgradeLocal(saved), refreshCovers(saved)];
+  for (const data of restored) assert.deepEqual(data.profile.socials[0], custom);
+  for (const { profile } of [site, ...restored]) {
+    const html = renderToStaticMarkup(createElement(ContactPage, { profile }));
+    assert.ok(html.includes('href="https://www.youtube.com/@MasjidRayaAlFalah" target="_blank"'));
+    assert.ok(html.includes('href="https://www.facebook.com/masjidrayaalfalah" target="_blank"'));
+    assert.ok(html.includes('@MasjidRayaAlFalah'));
+    assert.ok(html.includes('@masjidrayaalfalah<'));
+  }
+});
 
 test('Published local content has a source and a local file for every image', () => {
   for (const section of ['articles', 'agendas', 'programs', 'facilities', 'gallery']) {
@@ -56,7 +75,7 @@ test('Respect explicit remote agenda filters even on the same date', () => {
 });
 
 test('Upgrade of stored v2 samples keeps messages, profile, management and added entries', () => {
-  const old = {profile: {stats: [{value: 'local'}]}, messages: [{id:'sample'}], takmir: [{id:'local'}],
+  const old = {profile: {stats: [{value: 'local'}], socials: site.profile.socials}, messages: [{id:'sample'}], takmir: [{id:'local'}],
     articles: [{id:'art-5'}, {id:'art-1234567'}], programs: [{id:'prg-1'}],
     agendas: [{id:'agd-6'}], facilities: [{id:'fac-7'}], gallery: [{id:'gal-8'}, {id:'gal-1234567'}]};
   const next = upgradeLocal(old);

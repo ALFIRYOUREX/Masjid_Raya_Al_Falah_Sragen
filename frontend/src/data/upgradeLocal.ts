@@ -1,6 +1,16 @@
 import type { SiteData } from '../types';
 import { IMAGES, INITIAL_SITE_DATA as current } from './initialData';
 
+// Both saved versions used platform homepages. Keep any custom account links.
+function refreshProfile(profile = current.profile) {
+  const socials = (profile.socials ?? current.profile.socials).map(item => {
+    const platform = /^https?:\/\/(?:www\.)?(instagram|youtube|facebook)\.com\/?$/i.exec(item.url);
+    if (!platform) return item;
+    return current.profile.socials.find(s => s.label.toLowerCase() === platform[1].toLowerCase()) ?? item;
+  });
+  return { ...profile, socials };
+}
+
 // The old editor created timestamp IDs. Only the bundled examples used single digits.
 // Keep the v2 copy untouched, including any edits to the original example articles.
 export function upgradeLocal(data: Partial<SiteData>): SiteData {
@@ -9,6 +19,7 @@ export function upgradeLocal(data: Partial<SiteData>): SiteData {
   return {
     ...current,
     ...data,
+    profile: refreshProfile(data.profile),
     programs: [...current.programs, ...custom(data.programs, /^prg-[1-6]$/)],
     articles: [...custom(data.articles, /^art-[1-8]$/), ...current.articles],
     agendas: [...custom(data.agendas, /^agd-[1-7]$/), ...current.agendas],
@@ -55,6 +66,7 @@ export function refreshCovers(saved: Partial<SiteData>): SiteData {
   }
   return {
     ...data,
+    profile: refreshProfile(data.profile),
     programs: update(data.programs, current.programs),
     articles: update(data.articles, current.articles),
     agendas: update(data.agendas, current.agendas),

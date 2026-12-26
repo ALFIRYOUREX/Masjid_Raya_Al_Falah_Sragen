@@ -70,9 +70,6 @@ function loadSiteData(): SiteData {
         parsed.profile.whatsapp = defaults.whatsapp;
         parsed.profile.whatsappDisplay = defaults.whatsappDisplay;
       }
-      parsed.profile.socials = (parsed.profile.socials ?? defaults.socials).map(item =>
-        item.url === 'https://instagram.com' ? defaults.socials.find(s => s.label === 'Instagram') ?? item : item
-      );
       return upgradeLocal(parsed);
     }
     return INITIAL_SITE_DATA;

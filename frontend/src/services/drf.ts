@@ -1,4 +1,5 @@
 import { API_BASE_URL } from './api';
+import { MASJID_SOCIALS } from '../data/initialData';
 import type { MatchedRoute } from '../router';
 import type {
   SiteData,
@@ -125,7 +126,7 @@ function profile(p: Row, links: Row[]): MosqueProfile {
     greetingParagraphs: lines(p.tentang || missing),
     timeline: [],
     philosophies: [],
-    socials: [],
+    socials: MASJID_SOCIALS,
     address: p.alamat || missing,
     city: p.kota || '',
     postalCode: p.kode_pos || '',

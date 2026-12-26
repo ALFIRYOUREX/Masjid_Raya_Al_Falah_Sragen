@@ -29,6 +29,12 @@ const SOURCES = {
   arsip: { label: 'Vivin Andriani, UIN Walisongo', url: 'https://eprints.walisongo.ac.id/id/eprint/21334/1/Skripsi_1801036041_Vivin_Andriani_compressed.pdf#page=84' },
 } as const;
 
+export const MASJID_SOCIALS: SiteData['profile']['socials'] = [
+  { label: 'Instagram', handle: SOURCES.masjid.label, url: SOURCES.masjid.url },
+  { label: 'YouTube', handle: '@MasjidRayaAlFalah', url: 'https://www.youtube.com/@MasjidRayaAlFalah' },
+  { label: 'Facebook', handle: '@masjidrayaalfalah', url: 'https://www.facebook.com/masjidrayaalfalah' },
+];
+
 export const INITIAL_SITE_DATA: SiteData = {
   profile: {
     name: 'Masjid Raya Al Falah Sragen',
@@ -171,23 +177,7 @@ export const INITIAL_SITE_DATA: SiteData = {
     mapsUrl: 'https://maps.google.com/?q=Masjid+Raya+Al+Falah+Sragen',
     mapsEmbedUrl:
       'https://maps.google.com/maps?q=Masjid+Raya+Al+Falah+Sragen&t=&z=16&ie=UTF8&iwloc=&output=embed',
-    socials: [
-      {
-        label: 'Instagram',
-        handle: '@masjidrayaalfalah_',
-        url: 'https://www.instagram.com/masjidrayaalfalah_/',
-      },
-      {
-        label: 'YouTube',
-        handle: 'Al Falah Sragen Official',
-        url: 'https://youtube.com',
-      },
-      {
-        label: 'Facebook',
-        handle: 'Masjid Raya Al Falah Sragen',
-        url: 'https://facebook.com',
-      },
-    ],
+    socials: MASJID_SOCIALS,
   },
   takmir: [
     {
