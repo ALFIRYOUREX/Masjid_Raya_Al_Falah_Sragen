@@ -1,5 +1,5 @@
 import { API_BASE_URL } from './api';
-import { MASJID_SOCIALS } from '../data/initialData';
+import { MASJID_SOCIALS, resolveContactEmail } from '../data/initialData';
 import type { MatchedRoute } from '../router';
 import type {
   SiteData,
@@ -132,7 +132,7 @@ function profile(p: Row, links: Row[]): MosqueProfile {
     postalCode: p.kode_pos || '',
     whatsapp: phone.replace(/\D/g, '').replace(/^0/, '62'),
     whatsappDisplay: phone || missing,
-    email: p.email || '',
+    email: resolveContactEmail(p.email),
     serviceHours: p.jam_layanan || missing,
     mapsUrl: url(p.peta_url),
     mapsEmbedUrl: url(p.peta_embed),

@@ -130,13 +130,13 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
 
                 <div className="py-4 flex items-start gap-3.5">
                   <Mail className="w-5 h-5 text-link shrink-0 mt-0.5" />
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
                       Email Resmi
                     </p>
                     <a
                       href={`mailto:${profile.email}`}
-                      className="text-sm font-medium text-link hover:underline mt-1 inline-block"
+                      className="text-sm font-medium text-link hover:underline mt-1 inline-block max-w-full wrap-anywhere"
                     >
                       {profile.email}
                     </a>

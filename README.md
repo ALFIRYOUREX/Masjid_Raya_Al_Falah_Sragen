@@ -95,12 +95,13 @@ Jika Root Directory Vercel berada di root repositori, `vercel.json` menjalankan 
 |---|---|---|
 | Logo, masjid buka 24 jam, tempat tidur, teh jahe gratis, dan Wi-Fi | [@masjidrayaalfalah_](https://www.instagram.com/masjidrayaalfalah_/) | 25 Desember 2026 |
 | WhatsApp admin | Nomor dari mahasiswa setelah koordinasi dengan admin masjid | 25 Desember 2026 |
+| Email resmi masjid | [masjidrayaalfalahsragen@gmail.com](mailto:masjidrayaalfalahsragen@gmail.com), disampaikan oleh tim proyek | 26 Desember 2026 |
 | Fasad · Kompasiana | [Publikasi sumber](https://www.kompasiana.com/miftahalkhadadi1555/646d969b37cb2a75e17b97f2/masjid-raya-alfalah-memberdayakan-umat-dengan-melakukan-pengelolaan-umkm) | 25 Desember 2026 |
 | Ruang salat · Binti Sholikah/Republika | [Publikasi sumber](https://rejogja.republika.co.id/berita/rtf4rs291/terinspirasi-dari-jepang-400-jamaah-pemudik-transit-di-fasilitas-masjid-raya-alfalah) | 25 Desember 2026 |
 | Jamaah · Solopos/Espos | [Publikasi sumber](https://solopos.espos.id/salat-tarawih-lebih-awal-ini-deretan-program-ramadan-di-masjid-al-falah-sragen-1880118) | 25 Desember 2026 |
 | Bilik musafir · Mohammad Ayudha/ANTARA via detikTravel | [Publikasi sumber](https://travel.detik.com/fototravel/d-6681830/asyik-masjid-di-sragen-sediakan-tempat-menginap-gratis-bagi-pemudik) | 25 Desember 2026 |
 | Menara dan area parkir · Vivin Andriani, UIN Walisongo | [Publikasi sumber](https://eprints.walisongo.ac.id/id/eprint/21334/1/Skripsi_1801036041_Vivin_Andriani_compressed.pdf#page=84) | 25 Desember 2026 |
-| Profil, statistik, pengurus dan kontak | Belum diverifikasi. Konfirmasi ke sekretariat. | Belum tersedia |
+| Profil, statistik, pengurus dan informasi kontak lainnya | Belum diverifikasi. Konfirmasi ke sekretariat. | Belum tersedia |
 | Poster, layanan makan, kegiatan Al-Qur’an dan jadwal mingguan | [@alfalah.event bersama akun masjid](https://www.instagram.com/alfalah.event/p/Daw5lMQxkTq/) | 25 Desember 2026 |
 | Kajian malam | [@alfalah.event](https://www.instagram.com/alfalah.event/p/DeGjbq0Rc_g/) | 25 Desember 2026 |
 | Kelas baca Al-Qur’an dewasa dan lansia angkatan 7 | [@alfalah.event](https://www.instagram.com/alfalah.event/p/DeYPBW-J_fL/) | 25 Desember 2026 |

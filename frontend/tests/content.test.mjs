@@ -6,9 +6,24 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { INITIAL_SITE_DATA as site } from '../src/data/initialData.ts';
 import { ArticleDetailPage } from '../src/pages/ArticleDetailPage.tsx';
 import { ContactPage } from '../src/pages/ContactPage.tsx';
+import { Footer } from '../src/components/Footer.tsx';
 import { ServiceDetailPage } from '../src/pages/ServiceDetailPage.tsx';
 import { refreshCovers, upgradeLocal } from '../src/data/upgradeLocal.ts';
 import { agendaSchedule } from '../src/utils/agenda.ts';
+
+test('The contact page and footer link to the same official email for new and returning visitors', () => {
+  const email = 'masjidrayaalfalahsragen@gmail.com';
+  const saved = { profile: { ...site.profile, email: 'sekretariat@alfalahsragen.id' } };
+  for (const { profile } of [site, upgradeLocal(saved), refreshCovers(saved)]) {
+    assert.equal(profile.email, email);
+    for (const component of [ContactPage, Footer]) {
+      const html = renderToStaticMarkup(createElement(component, { profile }));
+      assert.ok(html.includes(`href="mailto:${email}"`));
+      assert.ok(html.includes(`>${email}</a>`));
+      assert.ok(!html.includes(saved.profile.email));
+    }
+  }
+});
 
 test('Contact links open the mosque accounts for new, v2 and v3 visitors', () => {
   const custom = { label: 'Instagram', handle: '@custom', url: 'https://www.instagram.com/custom/' };
@@ -75,7 +90,7 @@ test('Respect explicit remote agenda filters even on the same date', () => {
 });
 
 test('Upgrade of stored v2 samples keeps messages, profile, management and added entries', () => {
-  const old = {profile: {stats: [{value: 'local'}], socials: site.profile.socials}, messages: [{id:'sample'}], takmir: [{id:'local'}],
+  const old = {profile: {stats: [{value: 'local'}], socials: site.profile.socials, email: 'custom@example.org'}, messages: [{id:'sample'}], takmir: [{id:'local'}],
     articles: [{id:'art-5'}, {id:'art-1234567'}], programs: [{id:'prg-1'}],
     agendas: [{id:'agd-6'}], facilities: [{id:'fac-7'}], gallery: [{id:'gal-8'}, {id:'gal-1234567'}]};
   const next = upgradeLocal(old);

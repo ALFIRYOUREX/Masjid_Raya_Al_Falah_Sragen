@@ -11,6 +11,13 @@ export const IMAGES = {
 } as const;
 
 const MASJID = 'Masjid Raya Al Falah Sragen';
+const MASJID_EMAIL = 'masjidrayaalfalahsragen@gmail.com';
+
+// Replace the former sample address without overriding an administrator's edits.
+export function resolveContactEmail(value?: string): string {
+  const email = value?.trim();
+  return !email || email.toLowerCase() === 'sekretariat@alfalahsragen.id' ? MASJID_EMAIL : email;
+}
 
 const SOURCES = {
   masjid: { label: '@masjidrayaalfalah_', url: 'https://www.instagram.com/masjidrayaalfalah_/' },
@@ -172,7 +179,7 @@ export const INITIAL_SITE_DATA: SiteData = {
     postalCode: '57211',
     whatsapp: '6287854429107',
     whatsappDisplay: '+62 878-5442-9107',
-    email: 'sekretariat@alfalahsragen.id',
+    email: MASJID_EMAIL,
     serviceHours: 'Buka 24 Jam Setiap Hari (Sekretariat: 08.00 – 21.00 WIB)',
     mapsUrl: 'https://maps.google.com/?q=Masjid+Raya+Al+Falah+Sragen',
     mapsEmbedUrl:

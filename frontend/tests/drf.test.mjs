@@ -7,9 +7,20 @@ test('The contact page keeps mosque social links when using the API', async (t) 
     Response.json(url === '/api/profil/' ? { nama: 'Profil uji' } : []));
   const { profile } = await loadPublic({ name: 'kontak' }, new AbortController().signal);
   assert.equal(profile.name, 'Profil uji');
+  assert.equal(profile.email, 'masjidrayaalfalahsragen@gmail.com');
   const links = Object.fromEntries(profile.socials.map(s => [s.label, s.url]));
   assert.equal(links.YouTube, 'https://www.youtube.com/@MasjidRayaAlFalah');
   assert.equal(links.Facebook, 'https://www.facebook.com/masjidrayaalfalah');
+});
+
+test('The API can supply a new contact address without restoring the old placeholder', async (t) => {
+  let email = 'sekretariat@alfalahsragen.id';
+  t.mock.method(globalThis, 'fetch', async (url) =>
+    Response.json(url === '/api/profil/' ? { email } : []));
+  const contact = async () => (await loadPublic({ name: 'kontak' }, new AbortController().signal)).profile;
+  assert.equal((await contact()).email, 'masjidrayaalfalahsragen@gmail.com');
+  email = 'custom@example.org';
+  assert.equal((await contact()).email, email);
 });
 
 test('DRF search preserves the server count and requests page 2', async (t) => {

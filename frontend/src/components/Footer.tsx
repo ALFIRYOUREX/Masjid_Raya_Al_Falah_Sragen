@@ -105,7 +105,9 @@ export function Footer({ profile, onNavigate }: FooterProps) {
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#D5B166] shrink-0" />
-                <span>{profile.email}</span>
+                <a href={`mailto:${profile.email}`} className="min-w-0 wrap-anywhere hover:underline">
+                  {profile.email}
+                </a>
               </div>
               <p className="text-xs text-[#FBF9F5]/60 pt-1">
                 {profile.serviceHours}

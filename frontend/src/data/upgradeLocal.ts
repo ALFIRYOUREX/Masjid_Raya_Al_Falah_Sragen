@@ -1,5 +1,5 @@
 import type { SiteData } from '../types';
-import { IMAGES, INITIAL_SITE_DATA as current } from './initialData';
+import { IMAGES, INITIAL_SITE_DATA as current, resolveContactEmail } from './initialData';
 
 // Both saved versions used platform homepages. Keep any custom account links.
 function refreshProfile(profile = current.profile) {
@@ -8,7 +8,7 @@ function refreshProfile(profile = current.profile) {
     if (!platform) return item;
     return current.profile.socials.find(s => s.label.toLowerCase() === platform[1].toLowerCase()) ?? item;
   });
-  return { ...profile, socials };
+  return { ...profile, email: resolveContactEmail(profile.email), socials };
 }
 
 // The old editor created timestamp IDs. Only the bundled examples used single digits.
