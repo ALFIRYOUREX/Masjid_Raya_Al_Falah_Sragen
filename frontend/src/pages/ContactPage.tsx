@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -29,6 +29,17 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  const formRef = useRef<HTMLFormElement>(null);
+  const sentRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (submitted) sentRef.current?.scrollIntoView({ block: 'center' });
+    if (generalError) {
+      const field = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      field?.focus({ preventScroll: true });
+      (field ?? formRef.current?.previousElementSibling)?.scrollIntoView({ block: 'center' });
+    }
+  }, [submitted, generalError]);
+
   const clearFieldError = (key: keyof ContactFormErrors) => {
     setSubmitted(false);
     if (fieldErrors[key]) {
@@ -39,6 +50,7 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
     setGeneralError('');
     setSubmitted(false);
@@ -118,7 +130,7 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
                       {profile.whatsapp === '6287854429107' ? 'WhatsApp Admin Masjid' : 'Telepon Sekretariat'}
                     </p>
                     <a
-                      href={profile.whatsapp === '6287854429107' ? `https://wa.me/${profile.whatsapp}` : `tel:+${profile.whatsapp}`}
+                      href={!profile.whatsapp ? undefined : profile.whatsapp === '6287854429107' ? `https://wa.me/${profile.whatsapp}` : `tel:+${profile.whatsapp}`}
                       target="_blank"
                       rel="noreferrer"
                       className="text-sm font-medium text-link hover:underline mt-1 inline-block tabular-nums"
@@ -201,6 +213,7 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
 
               {submitted && (
                 <div
+                  ref={sentRef}
                   role="status"
                   className="mt-6 p-4 rounded-md bg-success-soft border border-success flex items-start gap-3 text-sm text-heading"
                 >
@@ -223,7 +236,7 @@ export function ContactPage({ profile, onSaveLocalMessage }: ContactPageProps) {
                 </p>
               )}
 
-              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+              <form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <label

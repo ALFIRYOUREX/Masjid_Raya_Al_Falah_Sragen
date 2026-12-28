@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "./api";
+import { MASJID_SOCIALS, resolveContactEmail } from "../data/initialData";
 import type { MatchedRoute } from "../router";
 import type { SiteData, MosqueProfile, ArticleItem, ProgramItem, AgendaItem, ContactMessage } from "../types";
 import { wibDay } from "../utils/wib";
@@ -16,10 +17,13 @@ const lines = (v: unknown): string[] =>
 const dateLabel = (s: string) =>
   s && !Number.isNaN(Date.parse(s)) ? new Date(s).toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" }) : missing;
 const iso = (s: string) => (s && !Number.isNaN(Date.parse(s)) ? wibDay(new Date(s)) : "");
+// Docker proxies /api and /media on the current origin, including its port.
+const apiOrigin = API_BASE_URL || globalThis.location?.origin;
+
 function url(value?: string) {
   if (!value) return "";
   try {
-    const u = new URL(value, API_BASE_URL || "http://localhost");
+    const u = new URL(value, apiOrigin);
     return ["https:", "http:"].includes(u.protocol) ? u.href : "";
   } catch {
     return "";
@@ -45,6 +49,9 @@ export async function request(path: string, signal: AbortSignal, token?: string,
   });
   if (response.status === 204) return null;
   const body = await response.json().catch(() => null);
+  if (!body && response.headers.get("content-type")?.includes("text/html")) {
+    throw new ApiError(502, "Alamat API mengembalikan HTML. Periksa VITE_API_URL dan rute /api/.");
+  }
   if (!response.ok) {
     const detail =
       body?.detail ||
@@ -70,7 +77,7 @@ export async function allRows(path: string, signal: AbortSignal, token?: string)
     result.push(...page.results);
     if (!page.next) break;
     // Only reuse the query. Never forward credentials to a URL supplied by an API.
-    path = path.split("?")[0] + new URL(page.next, API_BASE_URL).search;
+    path = path.split("?")[0] + new URL(page.next, apiOrigin).search;
   }
   return result;
 }
@@ -107,13 +114,13 @@ function profile(p: Row, links: Row[]): MosqueProfile {
     greetingParagraphs: lines(p.tentang || missing),
     timeline: [],
     philosophies: [],
-    socials: [],
+    socials: MASJID_SOCIALS,
     address: p.alamat || missing,
     city: p.kota || "",
     postalCode: p.kode_pos || "",
     whatsapp: phone.replace(/\D/g, "").replace(/^0/, "62"),
     whatsappDisplay: phone || missing,
-    email: p.email || "",
+    email: resolveContactEmail(p.email),
     serviceHours: p.jam_layanan || missing,
     mapsUrl: url(p.peta_url),
     mapsEmbedUrl: url(p.peta_embed),

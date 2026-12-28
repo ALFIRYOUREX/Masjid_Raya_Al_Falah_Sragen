@@ -1,10 +1,10 @@
 import { AuthSession, ContactFormErrors, ContactMessage } from "../types";
 
-/**
- * URL API dibaca strictly dari environment variable VITE_API_URL (tidak di-hardcode).
- * Jika kosong, frontend berjalan dalam mode data lokal interaktif.
- */
-export const API_BASE_URL = (import.meta.env?.VITE_API_URL || "").trim().replace(/\/+$/, "");
+// An empty production URL means the Docker nginx proxy. Simulation is dev-only.
+export function normalizeApiBase(value = "") {
+  return value.trim().replace(/\/+$/, "").replace(/\/api$/, "");
+}
+export const API_BASE_URL = normalizeApiBase(import.meta.env?.VITE_API_URL);
 export const HAS_REMOTE_API = Boolean(import.meta.env?.PROD) || Boolean(API_BASE_URL);
 
 export const TOKEN_STORAGE_KEY = "alfalah_auth_session_v2";
@@ -179,6 +179,9 @@ export async function submitContactMessage(
           fieldErrors,
           message: "Server menolak data karena belum memenuhi validasi.",
         };
+      }
+      if (res.status === 429) {
+        return { ok: false, message: "Batas pengiriman pesan tercapai. Silakan coba lagi nanti." };
       }
       if (res.status !== 201) {
         return {

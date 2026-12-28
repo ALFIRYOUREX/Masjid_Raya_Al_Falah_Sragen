@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { emptySite, loadPublic } from './services/drf';
+import { ApiError, emptySite, loadPublic } from './services/drf';
 import { RemoteAdmin } from './pages/RemoteAdmin';
 import { wibDay } from './utils/wib';
 import { useCallback, useEffect, useState } from 'react';
@@ -119,8 +119,14 @@ export default function App() {
     setApiError(null);
     loadPublic(parseRoute(locationState.pathname, locationState.search), signal)
       .then(next => { if (!signal.aborted) setData(next); })
-      .catch(() => {
-        if (!signal.aborted) setApiError('Data belum dapat dimuat. Periksa koneksi dan alamat API.');
+      .catch((error) => {
+        if (signal.aborted) return;
+        if (error instanceof ApiError && error.status === 502) {
+          console.error(error.message);
+          setApiError('Layanan data belum terhubung. Silakan coba lagi nanti.');
+          return;
+        }
+        setApiError('Data belum dapat dimuat. Periksa koneksi dan alamat API.');
       })
       .finally(() => {
         if (!signal.aborted) { setLoadedKey(pageKey); setApiLoading(false); }
@@ -461,7 +467,7 @@ export default function App() {
 
       {apiError && <ErrorBanner message={apiError} onRetry={() => setRetry(n => n + 1)} />}
 
-      <main className="flex-1">{renderContent()}</main>
+      <main className="flex-1 wrap-anywhere">{renderContent()}</main>
 
       <Footer profile={data.profile} onNavigate={navigate} />
 
@@ -474,7 +480,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 max-w-sm bg-[#0D2F24] text-[#FBF9F5] border border-[#B58938] rounded-md px-5 py-3.5 text-sm shadow-xl"
+          className="pointer-events-none fixed bottom-6 right-6 z-50 max-w-sm max-sm:left-6 wrap-anywhere bg-[#0D2F24] text-[#FBF9F5] border border-[#B58938] rounded-md px-5 py-3.5 text-sm shadow-xl"
         >
           {toast}
         </div>

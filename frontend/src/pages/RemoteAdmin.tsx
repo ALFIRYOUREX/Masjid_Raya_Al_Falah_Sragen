@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { ArticleItem, AuthSession, ContactMessage } from '../types';
 import { allRows, ApiError, article, message, request } from '../services/drf';
 import { wibDay } from '../utils/wib';
@@ -18,6 +18,10 @@ export function RemoteAdmin({ session, onLogout }: Props) {
   const [notice, setNotice] = useState('');
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: 'center' });
+  }, [error]);
   const token = session.accessToken;
   const [controller] = useState(() => new AbortController());
   useEffect(() => () => controller.abort(), [controller]);
@@ -75,18 +79,19 @@ export function RemoteAdmin({ session, onLogout }: Props) {
     e.preventDefault();
     const form = e.currentTarget;
     const body = new FormData(form);
+    setNotice('');
     const textFields = ['judul', 'ringkasan', 'isi'];
     if (textFields.some((field) => !String(body.get(field) ?? '').trim())) {
       setError('Judul, ringkasan dan isi wajib diisi.');
       return;
     }
     const file = body.get('gambar_sampul');
-    if (file instanceof File && file.size) {
+    if (file instanceof File && file.name) {
       if (
-        file.size > 4 * 1024 * 1024 ||
+        !file.size || file.size > 4 * 1024 * 1024 ||
         !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)
       ) {
-        setError('Gunakan gambar JPG, PNG, atau WebP dengan ukuran maksimal 4 MB.');
+        setError('Gunakan gambar JPG, PNG, atau WebP dengan ukuran maksimal 4 MiB.');
         return;
       }
     } else body.delete('gambar_sampul');
@@ -115,7 +120,7 @@ export function RemoteAdmin({ session, onLogout }: Props) {
         </p>
       )}
       {error && (
-        <div role="alert" className="p-4 bg-danger-soft text-danger">
+        <div ref={errorRef} role="alert" className="p-4 bg-danger-soft text-danger wrap-anywhere">
           {error}
           <button className="ml-4 underline" onClick={() => setRevision((n) => n + 1)}>
             Muat ulang data
@@ -128,16 +133,16 @@ export function RemoteAdmin({ session, onLogout }: Props) {
           key={editing?.id || 'new'}
           onSubmit={save}
           id="editor"
-          className="bg-surface border border-line rounded-xl p-5 space-y-4"
+          className="scroll-mt-20 bg-surface border border-line rounded-xl p-5 space-y-4"
         >
           <h2 className="text-2xl font-serif">{editing ? 'Ubah berita' : 'Tambah berita'}</h2>
           <label className="block">
             Judul
-            <input className={input} name="judul" required defaultValue={editing?.title} />
+            <input className={input} name="judul" maxLength={220} required defaultValue={editing?.title} />
           </label>
           <label className="block">
             Ringkasan
-            <textarea className={input} name="ringkasan" required defaultValue={editing?.summary} />
+            <textarea className={input} name="ringkasan" maxLength={400} required defaultValue={editing?.summary} />
           </label>
           <label className="block">
             Isi berita
@@ -145,6 +150,7 @@ export function RemoteAdmin({ session, onLogout }: Props) {
               className={input}
               rows={5}
               name="isi"
+              minLength={20}
               required
               defaultValue={editing?.content.join('\n')}
             />
@@ -172,7 +178,7 @@ export function RemoteAdmin({ session, onLogout }: Props) {
             <img src={editing.image} alt="Sampul saat ini" className="w-40 rounded" />
           )}
           <label className="block">
-            Gambar sampul (maksimal 4 MB)
+            Gambar sampul (maksimal 4 MiB)
             <input
               className={input}
               type="file"
@@ -188,12 +194,12 @@ export function RemoteAdmin({ session, onLogout }: Props) {
             </button>
           )}
         </form>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <caption className="text-left font-serif text-2xl mb-3">
+        <div className="min-w-0">
+          <table className="w-full text-left text-sm max-sm:block">
+            <caption className="text-left font-serif text-2xl mb-3 max-sm:block">
               Semua berita ({news.length})
             </caption>
-            <thead className="bg-[#14533C] text-white">
+            <thead className="bg-[#14533C] text-white max-sm:sr-only">
               <tr>
                 {['Judul', 'Status', 'Tanggal', 'Tindakan'].map((t) => (
                   <th className="p-3" key={t}>
@@ -202,15 +208,15 @@ export function RemoteAdmin({ session, onLogout }: Props) {
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:grid max-sm:gap-3">
               {news.map((a) => (
-                <tr key={a.id} className="border-b border-line">
-                  <td className="p-3">{a.title}</td>
-                  <td>{a.status}</td>
-                  <td>{a.date}</td>
-                  <td>
+                <tr key={a.id} className="border-b border-line max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:bg-surface max-sm:p-4">
+                  <td className="p-3 wrap-anywhere max-sm:col-span-2 max-sm:p-0 max-sm:font-semibold">{a.title}</td>
+                  <td className="capitalize">{a.status}</td>
+                  <td className="max-sm:text-ink-muted">{a.date}</td>
+                  <td className="max-sm:col-span-2 max-sm:flex max-sm:gap-3 max-sm:border-t max-sm:border-line max-sm:pt-1">
                     <button
-                      className="p-2 underline"
+                      className="min-h-11 px-3 underline"
                       onClick={() => {
                         setEditing(a);
                         document.getElementById('editor')?.scrollIntoView();
@@ -219,7 +225,7 @@ export function RemoteAdmin({ session, onLogout }: Props) {
                       Ubah
                     </button>
                     <button
-                      className="p-2 text-danger underline"
+                      className="min-h-11 px-3 text-danger underline"
                       onClick={() => {
                         if (window.confirm('Hapus berita “' + a.title + '”?'))
                           void mutate(
