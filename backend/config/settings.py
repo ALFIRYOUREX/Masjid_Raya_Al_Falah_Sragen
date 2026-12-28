@@ -102,3 +102,9 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "REST API website Masjid Raya Al Falah Sragen",
     "VERSION": "1.0.0",
 }
+
+# HTTPS behind trusted reverse proxy
+if os.getenv("HTTPS_ENABLED", "False").lower() == "true":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
