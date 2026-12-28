@@ -30,13 +30,12 @@ export function ArticleDetailPage({
             <span className="text-[#D5B166] font-semibold">{article.category}</span>
             <span className="mx-2">·</span>
             <span>{article.date}</span>
-            <span className="mx-2">·</span>
-            <span>{article.readTime}</span>
+            {article.readTime && <span className="ml-2">· {article.readTime}</span>}
           </p>
           <h1 className="font-serif text-3xl sm:text-5xl font-semibold leading-[1.12] mt-3 text-[#FBF9F5]">
             {article.title}
           </h1>
-          <p className="text-sm text-[#FBF9F5]/75 mt-4">Oleh {article.author}</p>
+          {article.author && <p className="text-sm text-[#FBF9F5]/75 mt-4">Oleh {article.author}</p>}
         </div>
       </div>
 

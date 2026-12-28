@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadPublic, request, ApiError } from '../src/services/drf.ts';
+import { normalizeApiBase } from '../src/services/api.ts';
+import { loadPublic, request, ApiError, allRows } from '../src/services/drf.ts';
 
 test('The contact page keeps mosque social links when using the API', async (t) => {
   t.mock.method(globalThis, 'fetch', async (url) =>
@@ -68,4 +69,29 @@ test('Dashboard forwards bearer token, leaves multipart boundary to browser and 
     request('kelola/berita/', new AbortController().signal, 'demo', { method: 'POST', body: form }),
     (e) => e instanceof ApiError && e.status === 401,
   );
+});
+
+test('API origin accepts a pasted /api/ suffix and preserves the nginx proxy', () => {
+  assert.equal(normalizeApiBase(' https://example.org/api/ '), 'https://example.org');
+  assert.equal(normalizeApiBase('https://example.org/'), 'https://example.org');
+  assert.equal(normalizeApiBase(''), '');
+});
+
+test('SPA HTML is never accepted as Django data', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('<html></html>', {
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  }));
+  await assert.rejects(request('profil/', new AbortController().signal), /VITE_API_URL/);
+});
+
+test('Pagination through the proxy reuses only the next query string', async (t) => {
+  const urls = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    urls.push(url);
+    return Response.json(urls.length === 1
+      ? { results: [{ id: 1 }], next: 'https://example.org/api/pengurus/?page=2' }
+      : { results: [{ id: 2 }], next: null });
+  });
+  assert.deepEqual(await allRows('pengurus/', new AbortController().signal), [{ id: 1 }, { id: 2 }]);
+  assert.deepEqual(urls, ['/api/pengurus/', '/api/pengurus/?page=2']);
 });
