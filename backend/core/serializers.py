@@ -9,6 +9,7 @@ from .models import (
     PesanMasuk,
     TautanTerkait,
     Fasilitas,
+    Galeri,
 )
 
 
@@ -202,6 +203,11 @@ class TautanSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+# ============================================
+# FASILITAS MASJID
+# ============================================
+
+
 class FasilitasSerializer(serializers.ModelSerializer):
     gambar = serializers.ImageField(read_only=True)
 
@@ -222,3 +228,30 @@ class FasilitasSerializer(serializers.ModelSerializer):
             "urutan",
             "aktif",
         )
+
+
+# ============================================
+# GALERI DOKUMENTASI MASJID
+# ============================================
+
+
+class GaleriSerializer(serializers.ModelSerializer):
+    gambar = serializers.ImageField(read_only=True)
+
+    class Meta:
+        model = Galeri
+        fields = (
+            "id",
+            "judul",
+            "slug",
+            "deskripsi",
+            "gambar",
+            "kategori",
+            "tanggal",
+            "sumber_label",
+            "sumber_url",
+            "urutan",
+            "aktif",
+        )
+
+        read_only_fields = fields

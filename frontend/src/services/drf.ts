@@ -484,6 +484,31 @@ function facility(f: Row): FacilityItem {
 // LOAD PUBLIC API
 // ============================================
 
+// ============================================
+// GALERI DOKUMENTASI MASJID
+// ============================================
+
+function galleryItem(g: Row): import("../types").GalleryItem {
+  const sourceUrl = url(g.sumber_url);
+
+  return {
+    id: String(g.slug || g.id),
+    title: g.judul,
+    category: g.kategori,
+    date: g.tanggal ? dateLabel(g.tanggal) : "Tanggal tidak diketahui",
+    caption: g.deskripsi || "",
+    mediaType: "image",
+    image: url(g.gambar),
+    source:
+      g.sumber_label && sourceUrl
+        ? {
+            label: g.sumber_label,
+            url: sourceUrl,
+          }
+        : undefined,
+  };
+}
+
 export async function loadPublic(
   route: MatchedRoute,
   signal: AbortSignal,
@@ -539,6 +564,15 @@ export async function loadPublic(
   }
 
   // Fasilitas masjid
+
+  // Galeri dokumentasi masjid
+  if (route.name === "galeri") {
+    tasks.push(
+      list("galeri/").then((rows) => {
+        data.gallery = rows.map(galleryItem);
+      }),
+    );
+  }
 
   if (route.name === "fasilitas") {
     tasks.push(
