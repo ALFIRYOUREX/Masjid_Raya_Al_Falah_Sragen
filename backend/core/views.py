@@ -5,11 +5,11 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from drf_spectacular.utils import extend_schema, OpenApiParameter
-from .models import Profil, Pengurus, Layanan, Berita, Agenda, PesanMasuk, TautanTerkait
+from .models import Profil, Pengurus, Layanan, Berita, Agenda, PesanMasuk, TautanTerkait,Fasilitas
 from .serializers import (
     ProfilSerializer, PengurusSerializer, LayananSerializer, BeritaSerializer,
     AgendaSerializer, PesanCreateSerializer, PesanMasukSerializer,
-    PesanReadUpdateSerializer, TautanSerializer,
+    PesanReadUpdateSerializer, TautanSerializer, FasilitasSerializer
 )
 from .permissions import IsStaffUser
 from .pagination import BeritaPagination
@@ -110,3 +110,10 @@ class KelolaPesanViewSet(
         if set(request.data.keys()) != {"sudah_dibaca"}:
             return Response({"detail": "Endpoint ini hanya menerima field sudah_dibaca."}, status=400)
         return super().partial_update(request, *args, **kwargs)
+
+
+class FasilitasViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Fasilitas.objects.filter(aktif=True)
+    serializer_class = FasilitasSerializer
+    permission_classes = [AllowAny]
+    lookup_field = "slug"

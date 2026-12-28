@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Profil, Pengurus, Layanan, Berita, Agenda, PesanMasuk, TautanTerkait
+from .models import Profil, Pengurus, Layanan, Berita, Agenda, PesanMasuk, TautanTerkait,Fasilitas
 
 @admin.register(Profil)
 class ProfilAdmin(admin.ModelAdmin):
@@ -51,3 +51,39 @@ class PesanMasukAdmin(admin.ModelAdmin):
 class TautanAdmin(admin.ModelAdmin):
     list_display = ("nama", "url", "urutan")
     search_fields = ("nama", "url")
+
+
+@admin.register(Fasilitas)
+class FasilitasAdmin(admin.ModelAdmin):
+    list_display = (
+        "nama",
+        "kategori",
+        "kapasitas",
+        "ketersediaan",
+        "urutan",
+        "aktif",
+    )
+
+    list_filter = ("kategori", "aktif")
+    search_fields = ("nama", "deskripsi", "keunggulan")
+    list_editable = ("urutan", "aktif")
+    prepopulated_fields = {"slug": ("nama",)}
+
+    fieldsets = (
+        ("Informasi Fasilitas", {
+            "fields": (
+                "nama", "slug", "kategori",
+                "kapasitas", "ketersediaan",
+                "deskripsi", "keunggulan",
+            )
+        }),
+        ("Foto Fasilitas", {
+            "fields": ("gambar",)
+        }),
+        ("Sumber Informasi", {
+            "fields": ("sumber_label", "sumber_url")
+        }),
+        ("Pengaturan Publikasi", {
+            "fields": ("urutan", "aktif")
+        }),
+    )

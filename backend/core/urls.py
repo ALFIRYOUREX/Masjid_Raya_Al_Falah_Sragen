@@ -3,7 +3,7 @@ from django.urls import path, include
 from .views import (
     ProfilView, PengurusViewSet, LayananViewSet, BeritaPublikViewSet,
     AgendaViewSet, TautanViewSet, PesanCreateView,
-    KelolaBeritaViewSet, KelolaPesanViewSet,
+    KelolaBeritaViewSet, KelolaPesanViewSet,FasilitasViewSet
 )
 router = DefaultRouter()
 router.register("pengurus", PengurusViewSet, basename="pengurus")
@@ -13,6 +13,11 @@ router.register("agenda", AgendaViewSet, basename="agenda")
 router.register("tautan", TautanViewSet, basename="tautan")
 router.register("kelola/berita", KelolaBeritaViewSet, basename="kelola-berita")
 router.register("kelola/pesan", KelolaPesanViewSet, basename="kelola-pesan")
+router.register(
+    "fasilitas",
+    FasilitasViewSet,
+    basename="fasilitas",
+)
 urlpatterns = [
     path("profil/", ProfilView.as_view(), name="profil"),
     path("pesan/", PesanCreateView.as_view(), name="pesan"),
