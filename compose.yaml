@@ -1,10 +1,58 @@
-# Bagian web siap dijalankan sendiri. Tambahkan db dan api saat backend tersedia.
 services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: alfalah_db
+      POSTGRES_USER: alfalah_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in root .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alfalah_user -d alfalah_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      CSRF_TRUSTED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      DATABASE_URL: postgresql://alfalah_user:${POSTGRES_PASSWORD}@db:5432/alfalah_db
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000"
+    volumes:
+      - backend_media:/app/media
+      - backend_static:/app/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+
   web:
     build:
       context: ./frontend
       args:
-        VITE_API_URL: ${VITE_API_URL-http://localhost:8000}
-        VITE_AUTH_SCHEME: ${VITE_AUTH_SCHEME:-Bearer}
+        VITE_API_URL: ""
+        VITE_AUTH_SCHEME: Bearer
+    restart: unless-stopped
     ports:
       - "3000:80"
+    volumes:
+      - backend_media:/var/www/media:ro
+      - backend_static:/var/www/static:ro
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  backend_media:
+  backend_static:

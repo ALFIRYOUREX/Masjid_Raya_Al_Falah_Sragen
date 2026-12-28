@@ -6,3 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
+*.sqlite3.backup
+data-migration.json
