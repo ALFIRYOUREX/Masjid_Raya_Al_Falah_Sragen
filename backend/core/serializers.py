@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Profil, Pengurus, Layanan, Berita, Agenda, PesanMasuk, TautanTerkait
+from .models import Profil, Pengurus, Layanan, Berita, Agenda, PesanMasuk, TautanTerkait,Fasilitas
 
 class AbsoluteImageMixin:
     def absolute(self, field):
@@ -145,3 +145,25 @@ def to_representation(self, instance):
         data["gambar_sampul"] = None
 
     return data
+
+
+class FasilitasSerializer(serializers.ModelSerializer):
+    gambar = serializers.ImageField(read_only=True)
+
+    class Meta:
+        model = Fasilitas
+        fields = (
+            "id",
+            "nama",
+            "slug",
+            "kategori",
+            "kapasitas",
+            "ketersediaan",
+            "deskripsi",
+            "keunggulan",
+            "gambar",
+            "sumber_label",
+            "sumber_url",
+            "urutan",
+            "aktif",
+        )

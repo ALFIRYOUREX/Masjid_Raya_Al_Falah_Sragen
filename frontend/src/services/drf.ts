@@ -1,7 +1,9 @@
+import { MASJID_SOCIALS, resolveContactEmail } from "../data/initialData";
 import { API_BASE_URL } from "./api";
 import type { MatchedRoute } from "../router";
-import type { SiteData, MosqueProfile, ArticleItem, ProgramItem, AgendaItem, ContactMessage } from "../types";
+import type { SiteData, MosqueProfile, ArticleItem, ProgramItem, AgendaItem, ContactMessage,FacilityItem } from "../types";
 import { wibDay } from "../utils/wib";
+
 
 // Field mapping for the Indonesian DRF serializers. Keep optional data empty
 // instead of mixing demo content into the public API response.
@@ -107,13 +109,13 @@ function profile(p: Row, links: Row[]): MosqueProfile {
     greetingParagraphs: lines(p.tentang || missing),
     timeline: [],
     philosophies: [],
-    socials: [],
+    socials: MASJID_SOCIALS,
     address: p.alamat || missing,
     city: p.kota || "",
     postalCode: p.kode_pos || "",
     whatsapp: phone.replace(/\D/g, "").replace(/^0/, "62"),
     whatsappDisplay: phone || missing,
-    email: p.email || "",
+    email: resolveContactEmail(p.email),
     serviceHours: p.jam_layanan || missing,
     mapsUrl: url(p.peta_url),
     mapsEmbedUrl: url(p.peta_embed),
@@ -205,6 +207,32 @@ function agenda(a: Row, upcoming: boolean): AgendaItem {
   };
 }
 
+
+function facility(f: Row): FacilityItem {
+  const sourceUrl = url(f.sumber_url);
+
+  return {
+    id: String(f.slug || f.id),
+    name: f.nama,
+    category: f.kategori || "Lainnya",
+    capacity: f.kapasitas || "",
+    availability: f.ketersediaan || "",
+    description: f.deskripsi || "",
+    highlights: lines(f.keunggulan)
+      .map((item) => item.trim())
+      .filter(Boolean),
+    image: url(f.gambar),
+    source:
+      f.sumber_label && sourceUrl
+        ? {
+            label: f.sumber_label,
+            url: sourceUrl,
+          }
+        : undefined,
+  };
+}
+
+
 export async function loadPublic(route: MatchedRoute, signal: AbortSignal): Promise<SiteData> {
   const data = { ...emptySite };
   const list = (path: string) => allRows(path, signal);
@@ -239,6 +267,15 @@ export async function loadPublic(route: MatchedRoute, signal: AbortSignal): Prom
           .sort((a, b) => a.order - b.order);
       }),
     );
+
+  if (route.name === "fasilitas") {
+    tasks.push(
+      list("fasilitas/").then((rows) => {
+        data.facilities = rows.map(facility);
+      }),
+    );
+  }
+
   if (route.name === "beranda" || route.name === "layanan" || route.name === "layanan-detail") {
     tasks.push(
       list("layanan/").then((rows) => {
