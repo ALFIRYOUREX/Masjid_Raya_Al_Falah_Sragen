@@ -1,13 +1,20 @@
+
 from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
+from django.core.exceptions import ValidationError
+
 
 class Profil(models.Model):
     JENIS = [
-        ("PRM", "PRM"), ("AUM_PENDIDIKAN", "AUM Pendidikan"),
-        ("AUM_KESEHATAN", "AUM Kesehatan"), ("AUM_SOSIAL", "AUM Sosial"),
-        ("AUM_EKONOMI", "AUM Ekonomi"), ("AUM_LAINNYA", "AUM Lainnya"),
+        ("PRM", "PRM"),
+        ("AUM_PENDIDIKAN", "AUM Pendidikan"),
+        ("AUM_KESEHATAN", "AUM Kesehatan"),
+        ("AUM_SOSIAL", "AUM Sosial"),
+        ("AUM_EKONOMI", "AUM Ekonomi"),
+        ("AUM_LAINNYA", "AUM Lainnya"),
     ]
+
     nama = models.CharField(max_length=200, default="Masjid Raya Al Falah Sragen")
     nama_singkat = models.CharField(max_length=120, blank=True)
     jenis = models.CharField(max_length=30, choices=JENIS, default="AUM_LAINNYA")
@@ -31,7 +38,11 @@ class Profil(models.Model):
     peta_url = models.URLField(blank=True)
     peta_embed = models.URLField(blank=True)
     tahun_berdiri = models.CharField(max_length=10, blank=True)
-    angka_penting = models.JSONField(default=list, blank=True, help_text="Maksimal tiga objek: label, nilai, detail.")
+    angka_penting = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Maksimal tiga objek: label, nilai, detail.",
+    )
     diperbarui = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -49,6 +60,7 @@ class Profil(models.Model):
     def __str__(self):
         return self.nama
 
+
 class Pengurus(models.Model):
     nama = models.CharField(max_length=150)
     jabatan = models.CharField(max_length=150)
@@ -57,10 +69,13 @@ class Pengurus(models.Model):
     bio = models.TextField(blank=True)
     bidang = models.CharField(max_length=120, blank=True)
     urutan = models.PositiveIntegerField(default=0)
+
     class Meta:
         ordering = ["urutan", "nama"]
+
     def __str__(self):
         return f"{self.nama} - {self.jabatan}"
+
 
 class Layanan(models.Model):
     nama = models.CharField(max_length=180)
@@ -74,48 +89,83 @@ class Layanan(models.Model):
     lokasi = models.CharField(max_length=255, blank=True)
     sasaran = models.CharField(max_length=255, blank=True)
     unggulan = models.BooleanField(default=False)
+
     class Meta:
         ordering = ["urutan", "nama"]
+
     def save(self, *args, **kwargs):
         if not self.slug:
             base = slugify(self.nama) or "layanan"
             candidate, n = base, 2
-            while Layanan.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+
+            while Layanan.objects.filter(
+                slug=candidate
+            ).exclude(pk=self.pk).exists():
                 candidate, n = f"{base}-{n}", n + 1
+
             self.slug = candidate
+
         super().save(*args, **kwargs)
+
     def __str__(self):
         return self.nama
+
 
 class BeritaQuerySet(models.QuerySet):
     def terbit(self):
         now = timezone.now()
-        return self.filter(status="terbit", tanggal_terbit__lte=now)
+        return self.filter(
+            status="terbit",
+            tanggal_terbit__lte=now,
+        )
+
 
 class Berita(models.Model):
-    STATUS = [("draf", "Draf"), ("terbit", "Terbit")]
+    STATUS = [
+        ("draf", "Draf"),
+        ("terbit", "Terbit"),
+    ]
+
     judul = models.CharField(max_length=220)
     slug = models.SlugField(max_length=240, unique=True, blank=True)
     ringkasan = models.CharField(max_length=400, blank=True)
     isi = models.TextField()
-    gambar_sampul = models.ImageField(upload_to="berita/", blank=True, null=True)
+    gambar_sampul = models.ImageField(
+        upload_to="berita/",
+        blank=True,
+        null=True,
+    )
     tanggal_terbit = models.DateTimeField(default=timezone.now)
-    status = models.CharField(max_length=10, choices=STATUS, default="draf")
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS,
+        default="draf",
+    )
     penulis = models.CharField(max_length=150, blank=True)
     kategori = models.CharField(max_length=100, blank=True)
+
     objects = BeritaQuerySet.as_manager()
+
     class Meta:
         ordering = ["-tanggal_terbit", "-id"]
+
     def save(self, *args, **kwargs):
         if not self.slug:
             base = slugify(self.judul) or "berita"
             candidate, n = base, 2
-            while Berita.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+
+            while Berita.objects.filter(
+                slug=candidate
+            ).exclude(pk=self.pk).exists():
                 candidate, n = f"{base}-{n}", n + 1
+
             self.slug = candidate
+
         super().save(*args, **kwargs)
+
     def __str__(self):
         return self.judul
+
 
 class Agenda(models.Model):
     nama_kegiatan = models.CharField(max_length=200)
@@ -124,11 +174,18 @@ class Agenda(models.Model):
     keterangan = models.TextField(blank=True)
     jenis = models.CharField(max_length=100, blank=True)
     pemateri = models.CharField(max_length=150, blank=True)
-    gambar = models.ImageField(upload_to="agenda/", blank=True, null=True)
+    gambar = models.ImageField(
+        upload_to="agenda/",
+        blank=True,
+        null=True,
+    )
+
     class Meta:
         ordering = ["waktu_mulai"]
+
     def __str__(self):
         return self.nama_kegiatan
+
 
 class PesanMasuk(models.Model):
     nama = models.CharField(max_length=120)
@@ -137,19 +194,24 @@ class PesanMasuk(models.Model):
     pesan = models.TextField()
     waktu_kirim = models.DateTimeField(auto_now_add=True)
     sudah_dibaca = models.BooleanField(default=False)
+
     class Meta:
         ordering = ["-waktu_kirim"]
         verbose_name = "Pesan masuk"
         verbose_name_plural = "Pesan masuk"
+
     def __str__(self):
         return f"{self.subjek} - {self.nama}"
+
 
 class TautanTerkait(models.Model):
     nama = models.CharField(max_length=120)
     url = models.URLField()
     urutan = models.PositiveIntegerField(default=0)
+
     class Meta:
         ordering = ["urutan", "nama"]
+
     def __str__(self):
         return self.nama
 
@@ -166,7 +228,11 @@ class Fasilitas(models.Model):
     ]
 
     nama = models.CharField(max_length=180)
-    slug = models.SlugField(max_length=200, unique=True)
+
+    slug = models.SlugField(
+        max_length=200,
+        unique=True,
+    )
 
     kategori = models.CharField(
         max_length=30,
@@ -202,3 +268,73 @@ class Fasilitas(models.Model):
 
     def __str__(self):
         return self.nama
+
+
+# ============================================
+# GALERI DOKUMENTASI MASJID
+# ============================================
+
+
+def validate_galeri_image_size(value):
+    if value.size > 4 * 1024 * 1024:
+        raise ValidationError("Ukuran gambar maksimal 4 MiB.")
+
+
+class Galeri(models.Model):
+    judul = models.CharField(max_length=180)
+
+    slug = models.SlugField(
+        max_length=200,
+        unique=True,
+    )
+
+    deskripsi = models.TextField(blank=True)
+
+    gambar = models.ImageField(
+        upload_to="galeri/",
+        validators=[validate_galeri_image_size],
+        help_text="Unggah foto dokumentasi asli, maksimal 4 MiB.",
+    )
+
+    KATEGORI = [
+        ("Bangunan", "Bangunan"),
+        ("Fasilitas", "Fasilitas"),
+        ("Kegiatan", "Kegiatan"),
+        ("Pengurus", "Pengurus"),
+    ]
+
+    kategori = models.CharField(
+        max_length=50,
+        choices=KATEGORI,
+        default="Kegiatan",
+    )
+
+    tanggal = models.DateField(
+        blank=True,
+        null=True,
+        help_text="Tanggal dokumentasi. Kosongkan jika tidak diketahui.",
+    )
+
+    sumber_label = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Nama fotografer atau sumber dokumentasi.",
+    )
+
+    sumber_url = models.URLField(
+        max_length=500,
+        blank=True,
+        help_text="Tautan sumber asli dokumentasi.",
+    )
+
+    urutan = models.PositiveIntegerField(default=0)
+
+    aktif = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["urutan", "-tanggal", "-id"]
+        verbose_name = "Galeri"
+        verbose_name_plural = "Galeri"
+
+    def __str__(self):
+        return self.judul
