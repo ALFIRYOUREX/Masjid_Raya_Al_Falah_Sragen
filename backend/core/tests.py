@@ -1,3 +1,9 @@
+import io
+from tempfile import TemporaryDirectory
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from PIL import Image
 from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.utils import timezone
@@ -73,3 +79,55 @@ class BackendApiTests(APITestCase):
     def test_nonstaff_forbidden(self):
         self.auth(self.nonstaff)
         self.assertEqual(self.client.get("/api/kelola/berita/").status_code, 403)
+
+    def test_news_cover_and_lifecycle(self):
+        self.auth(self.staff)
+        with TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
+            buffer = io.BytesIO()
+            Image.new("RGB", (8, 8), "green").save(buffer, format="PNG")
+            data = buffer.getvalue()
+
+            def cover(name, content=data):
+                return SimpleUploadedFile(name, content, content_type="image/png")
+
+            base = "/api/kelola/berita/"
+            response = self.client.post(base, {
+                "judul": "Kegiatan uji", "status": "terbit",
+                "isi": "Isi berita untuk pengujian gambar.",
+                "gambar_sampul": cover("awal.png"),
+            }, format="multipart")
+            self.assertEqual(response.status_code, 201)
+            item = response.data
+            detail = f"{base}{item['id']}/"
+            public = f"/api/berita/{item['slug']}/"
+            self.assertEqual(self.client.get(public).data["gambar_sampul"], item["gambar_sampul"])
+            self.assertTrue(item["gambar_sampul"].startswith("http://testserver/media/"))
+            result = self.client.patch(detail, {"judul": "Judul revisi"}, format="multipart")
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.data["gambar_sampul"], item["gambar_sampul"])
+            too_large = cover("besar.png", data + bytes(4 * 1024 * 1024))
+            invalid = self.client.patch(detail, {"gambar_sampul": too_large}, format="multipart")
+            self.assertEqual(invalid.status_code, 400)
+            self.assertIn("4 MiB", str(invalid.data["gambar_sampul"]))
+            result = self.client.patch(detail, {"gambar_sampul": cover("baru.png")}, format="multipart")
+            self.assertEqual(result.status_code, 200)
+            self.assertNotEqual(result.data["gambar_sampul"], item["gambar_sampul"])
+            self.assertEqual(self.client.delete(detail).status_code, 204)
+            self.assertEqual(self.client.get(public).status_code, 404)
+
+    def test_contact_reaches_staff_inbox(self):
+        payload = {
+            "nama": "Uji Kontak", "email": "uji@example.org",
+            "subjek": "Jadwal", "pesan": "Apakah ada agenda untuk pekan depan?",
+        }
+        self.assertEqual(self.client.post("/api/pesan/", payload, format="json").status_code, 201)
+        inbox = "/api/kelola/pesan/"
+        self.assertEqual(self.client.get(inbox).status_code, 401)
+        self.auth(self.staff)
+        row = self.client.get(inbox).data[0]
+        self.assertEqual(row["pesan"], payload["pesan"])
+        self.assertFalse(row["sudah_dibaca"])
+        detail = f"{inbox}{row['id']}/"
+        self.assertEqual(self.client.patch(detail, {"pesan": "ubah"}, format="json").status_code, 400)
+        self.assertEqual(self.client.patch(detail, {"sudah_dibaca": True}, format="json").status_code, 200)
+        self.assertTrue(self.client.get(detail).data["sudah_dibaca"])

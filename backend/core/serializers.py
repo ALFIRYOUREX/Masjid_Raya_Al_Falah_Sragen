@@ -64,6 +64,11 @@ class BeritaSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = ("slug",)
 
+    def validate_gambar_sampul(self, value):
+        if value and value.size > 4 * 1024 * 1024:
+            raise serializers.ValidationError("Ukuran gambar maksimal 4 MiB.")
+        return value
+
     def validate_isi(self, value):
         if len(value.strip()) < 20:
             raise serializers.ValidationError(
@@ -117,31 +122,3 @@ class TautanSerializer(serializers.ModelSerializer):
     class Meta:
         model = TautanTerkait
         fields = "__all__"
-
-gambar_sampul = serializers.ImageField(
-    required=False,
-    allow_null=True
-)
-
-def validate_gambar_sampul(self, value):
-    if value and value.size > 4 * 1024 * 1024:
-        raise serializers.ValidationError(
-            "Ukuran gambar maksimal 4 MiB."
-        )
-    return value
-
-def to_representation(self, instance):
-    data = super().to_representation(instance)
-
-    if instance.gambar_sampul:
-        request = self.context.get("request")
-        url = instance.gambar_sampul.url
-
-        data["gambar_sampul"] = (
-            request.build_absolute_uri(url)
-            if request else url
-        )
-    else:
-        data["gambar_sampul"] = None
-
-    return data
