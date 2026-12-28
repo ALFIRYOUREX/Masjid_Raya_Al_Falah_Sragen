@@ -152,3 +152,53 @@ class TautanTerkait(models.Model):
         ordering = ["urutan", "nama"]
     def __str__(self):
         return self.nama
+
+
+class Fasilitas(models.Model):
+    KATEGORI = [
+        ("Ruang Salat", "Ruang Salat"),
+        ("Tempat Wudu", "Tempat Wudu"),
+        ("Toilet", "Toilet"),
+        ("Area Parkir", "Area Parkir"),
+        ("Ruang Istirahat", "Ruang Istirahat"),
+        ("Ramah Anak", "Ramah Anak"),
+        ("Lainnya", "Lainnya"),
+    ]
+
+    nama = models.CharField(max_length=180)
+    slug = models.SlugField(max_length=200, unique=True)
+
+    kategori = models.CharField(
+        max_length=30,
+        choices=KATEGORI,
+        default="Lainnya",
+    )
+
+    kapasitas = models.CharField(max_length=150, blank=True)
+    ketersediaan = models.CharField(max_length=255, blank=True)
+    deskripsi = models.TextField(blank=True)
+
+    keunggulan = models.TextField(
+        blank=True,
+        help_text="Masukkan satu keunggulan pada setiap baris.",
+    )
+
+    gambar = models.ImageField(
+        upload_to="fasilitas/",
+        blank=True,
+        null=True,
+    )
+
+    sumber_label = models.CharField(max_length=255, blank=True)
+    sumber_url = models.URLField(max_length=500, blank=True)
+
+    urutan = models.PositiveIntegerField(default=0)
+    aktif = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["urutan", "nama", "id"]
+        verbose_name = "Fasilitas"
+        verbose_name_plural = "Fasilitas"
+
+    def __str__(self):
+        return self.nama
